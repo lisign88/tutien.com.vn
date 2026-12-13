@@ -1,7 +1,10 @@
-// Cành Frontend: Menu Động Phủ (Tu Luyện & Đột Phá 30 Cảnh Giới)
+// Cành Frontend: Menu Động Phủ (Tu Luyện, Luyện Đan, Luyện Võ, Luyện Khí)
 (() => {
   let autoTimer = null;
+  let activeSubTab = "tu_luyen";
   let lastBanner = "Hãy nhấn vào Linh Cầu để bắt đầu hấp thu thiên địa linh khí.";
+  let lastCraftResult = "";
+  let mountContainer = null;
 
   function stopAuto() {
     if (autoTimer) {
@@ -12,8 +15,8 @@
     if (btn) btn.textContent = "⏱️ Tự Động Tu Luyện: TẮT";
   }
 
-  function updateControls(p) {
-    if (!p) return;
+  function updateTuLuyenControls(p) {
+    if (!p || activeSubTab !== "tu_luyen") return;
     const stageInfo = document.getElementById("dpStageInfo");
     if (stageInfo) {
       let extraNote = "";
@@ -106,51 +109,237 @@
     }
   }
 
-  function render(container, player) {
-    container.innerHTML = `
-      <div class="cultivation-stage">
-        <div id="dpQiOrb" class="qi-orb">
-          <div class="qi-ring"></div>
-          <div class="qi-core">
-            <span>Bế Quan</span>
-            <small>Nhấn để thổ nạp</small>
+  async function renderSubContent(bodyEl, player) {
+    if (activeSubTab === "tu_luyen") {
+      bodyEl.innerHTML = `
+        <div class="cultivation-stage">
+          <div id="dpQiOrb" class="qi-orb">
+            <div class="qi-ring"></div>
+            <div class="qi-core">
+              <span>Bế Quan</span>
+              <small>Nhấn để thổ nạp</small>
+            </div>
           </div>
+
+          <div id="dpStageInfo" class="dp-stage-info"></div>
+
+          <div class="cultivate-controls">
+            <button id="dpBtnCultivate" class="btn btn-jade">🌿 Hấp Thu Linh Khí</button>
+            <button id="dpBtnAuto" class="btn btn-ghost">⏱️ Tự Động Tu Luyện: ${autoTimer ? "BẬT" : "TẮT"}</button>
+            <button id="dpBtnBreakStage" class="btn btn-purple hidden"></button>
+            <button id="dpBtnBreakMajor" class="btn btn-gold hidden"></button>
+          </div>
+
+          <div id="dpBreakHint" class="breakthrough-hint"></div>
+          <div id="dpEventBanner" class="event-banner">${lastBanner}</div>
         </div>
+      `;
+      document.getElementById("dpQiOrb").onclick = doCultivate;
+      document.getElementById("dpBtnCultivate").onclick = doCultivate;
+      document.getElementById("dpBtnAuto").onclick = () => {
+        if (autoTimer) {
+          stopAuto();
+        } else {
+          autoTimer = setInterval(doCultivate, 2000);
+          document.getElementById("dpBtnAuto").textContent = "⏱️ Tự Động Tu Luyện: BẬT";
+          doCultivate();
+        }
+      };
+      document.getElementById("dpBtnBreakStage").onclick = () => doBreakthrough(false);
+      document.getElementById("dpBtnBreakMajor").onclick = () => doBreakthrough(true);
+      updateTuLuyenControls(player);
+      return;
+    }
 
-        <div id="dpStageInfo" class="dp-stage-info"></div>
-
-        <div class="cultivate-controls">
-          <button id="dpBtnCultivate" class="btn btn-jade">🌿 Hấp Thu Linh Khí</button>
-          <button id="dpBtnAuto" class="btn btn-ghost">⏱️ Tự Động Tu Luyện: ${autoTimer ? "BẬT" : "TẮT"}</button>
-          <button id="dpBtnBreakStage" class="btn btn-purple hidden"></button>
-          <button id="dpBtnBreakMajor" class="btn btn-gold hidden"></button>
+    if (activeSubTab === "luyen_dan") {
+      const data = await window.GameAPI.request("/dong-phu/luyen-dan/recipes");
+      bodyEl.innerHTML = `
+        <h3>🔥 Đan Phòng — Luyện Đan</h3>
+        <p class="muted">Tự luyện chế Đan Dược với giá rẻ hơn Vạn Bảo Các. Nguyên tố <b>Hỏa / Mộc / Vô</b> và <b>Đan Đỉnh Cốc</b> được cộng thêm tỉ lệ thành công; có 20% xuất Cực Phẩm x2 viên!</p>
+        <div class="card-grid">
+          ${data.recipes
+            .map(
+              (r) => `
+            <div class="item-card">
+              <div>
+                <div class="item-top">
+                  <span class="item-title">${r.name}</span>
+                  <span class="rarity">${r.rarity}</span>
+                </div>
+                <p class="item-desc">${r.desc}</p>
+                <div class="dp-meta-row" style="margin-top:8px;">
+                  <span>💎 ${r.cost_linh_thach.toLocaleString()}</span>
+                  <span>⚡ ${r.cost_stamina} TL</span>
+                  <span class="dp-rate">🎯 ${r.success_rate}%</span>
+                </div>
+              </div>
+              <div class="item-footer">
+                <small class="muted" style="margin:0">${r.min_realm_name}+</small>
+                <button class="btn btn-gold btn-sm dp-craft-dan" data-code="${r.code}" ${r.unlocked ? "" : "disabled"}>
+                  ${r.unlocked ? "Khai Lò Luyện" : "Chưa Đủ Cảnh Giới"}
+                </button>
+              </div>
+            </div>`
+            )
+            .join("")}
         </div>
+        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}">${lastCraftResult}</div>
+      `;
+      bodyEl.querySelectorAll(".dp-craft-dan").forEach((b) => {
+        b.onclick = async () => {
+          try {
+            const res = await window.GameAPI.request("/dong-phu/luyen-dan/craft", {
+              method: "POST",
+              body: JSON.stringify({ code: b.dataset.code }),
+            });
+            lastCraftResult = res.result.message;
+            window.GameCore.updatePlayer(res.player);
+            window.GameCore.showToast(res.result.success ? "🔥 Luyện đan thành công!" : "💨 Lò đan thất bại!");
+            window.GameCore.refreshLogs();
+            const bar = document.getElementById("dpCraftResult");
+            if (bar) { bar.textContent = lastCraftResult; bar.classList.remove("hidden"); }
+          } catch (err) {
+            window.GameCore.showToast(err.message);
+          }
+        };
+      });
+      return;
+    }
 
-        <div id="dpBreakHint" class="breakthrough-hint"></div>
-        <div id="dpEventBanner" class="event-banner">${lastBanner}</div>
+    if (activeSubTab === "luyen_vo") {
+      const data = await window.GameAPI.request("/dong-phu/luyen-vo/drills");
+      bodyEl.innerHTML = `
+        <h3>🥋 Diễn Võ Trường — Luyện Võ</h3>
+        <p class="muted">Rèn luyện quyền cước, kiếm pháp và gân cốt để tăng vĩnh viễn chỉ số chiến đấu (có cơ hội Đốn Ngộ Võ Ý x2!).</p>
+        <div class="card-grid">
+          ${data.drills
+            .map(
+              (d) => `
+            <div class="item-card">
+              <div>
+                <div class="item-top">
+                  <span class="item-title">${d.name}</span>
+                  <span class="rarity">${d.focus}</span>
+                </div>
+                <p class="item-desc">${d.desc}</p>
+                <div class="dp-meta-row" style="margin-top:8px;">
+                  <span>💎 ${d.cost_linh_thach}</span>
+                  <span>⚡ ${d.cost_stamina} Thể lực</span>
+                </div>
+              </div>
+              <div class="item-footer">
+                <small class="muted" style="margin:0">Tăng vĩnh viễn</small>
+                <button class="btn btn-jade btn-sm dp-train-vo" data-code="${d.code}">Luyện Tập</button>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}">${lastCraftResult}</div>
+      `;
+      bodyEl.querySelectorAll(".dp-train-vo").forEach((b) => {
+        b.onclick = async () => {
+          try {
+            const res = await window.GameAPI.request("/dong-phu/luyen-vo/train", {
+              method: "POST",
+              body: JSON.stringify({ code: b.dataset.code }),
+            });
+            lastCraftResult = res.result.message;
+            window.GameCore.updatePlayer(res.player);
+            window.GameCore.showToast(res.result.crit ? "⚡ Đốn ngộ võ ý x2!" : "🥋 Luyện võ hoàn tất!");
+            window.GameCore.refreshLogs();
+            const bar = document.getElementById("dpCraftResult");
+            if (bar) { bar.textContent = lastCraftResult; bar.classList.remove("hidden"); }
+          } catch (err) {
+            window.GameCore.showToast(err.message);
+          }
+        };
+      });
+      return;
+    }
+
+    if (activeSubTab === "luyen_khi") {
+      const data = await window.GameAPI.request("/dong-phu/luyen-khi/recipes");
+      bodyEl.innerHTML = `
+        <h3>⚒️ Khí Phòng — Luyện Khí</h3>
+        <p class="muted">Dùng chân hỏa tự rèn Pháp Bảo tiết kiệm hơn mua sẵn. Nguyên tố <b>Kim / Hỏa / Lôi / Vô</b> tăng tỉ lệ thành công; có 20% xuất Khí Linh cộng hưởng tăng vĩnh viễn Công Kích!</p>
+        <div class="card-grid">
+          ${data.recipes
+            .map(
+              (r) => `
+            <div class="item-card">
+              <div>
+                <div class="item-top">
+                  <span class="item-title">${r.name}</span>
+                  <span class="rarity">${r.rarity}</span>
+                </div>
+                <p class="item-desc">${r.desc}</p>
+                <div class="dp-meta-row" style="margin-top:8px;">
+                  <span>💎 ${r.cost_linh_thach.toLocaleString()}</span>
+                  <span>⚡ ${r.cost_stamina} TL</span>
+                  <span class="dp-rate">🎯 ${r.success_rate}%</span>
+                </div>
+              </div>
+              <div class="item-footer">
+                <small class="muted" style="margin:0">${r.min_realm_name}+</small>
+                <button class="btn btn-purple btn-sm dp-forge-khi" data-code="${r.code}" ${r.unlocked ? "" : "disabled"}>
+                  ${r.unlocked ? "Khai Lò Rèn" : "Chưa Đủ Cảnh Giới"}
+                </button>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}">${lastCraftResult}</div>
+      `;
+      bodyEl.querySelectorAll(".dp-forge-khi").forEach((b) => {
+        b.onclick = async () => {
+          try {
+            const res = await window.GameAPI.request("/dong-phu/luyen-khi/forge", {
+              method: "POST",
+              body: JSON.stringify({ code: b.dataset.code }),
+            });
+            lastCraftResult = res.result.message;
+            window.GameCore.updatePlayer(res.player);
+            window.GameCore.showToast(res.result.success ? "⚒️ Rèn Pháp Bảo thành công!" : "💥 Rèn thất bại!");
+            window.GameCore.refreshLogs();
+            const bar = document.getElementById("dpCraftResult");
+            if (bar) { bar.textContent = lastCraftResult; bar.classList.remove("hidden"); }
+          } catch (err) {
+            window.GameCore.showToast(err.message);
+          }
+        };
+      });
+    }
+  }
+
+  async function render(container, player) {
+    mountContainer = container;
+    container.innerHTML = `
+      <div class="dp-subtabs">
+        <button class="dp-subtab ${activeSubTab === "tu_luyen" ? "active" : ""}" data-sub="tu_luyen">✨ Bế Quan Tu Luyện</button>
+        <button class="dp-subtab ${activeSubTab === "luyen_dan" ? "active" : ""}" data-sub="luyen_dan">🔥 Luyện Đan</button>
+        <button class="dp-subtab ${activeSubTab === "luyen_vo" ? "active" : ""}" data-sub="luyen_vo">🥋 Luyện Võ</button>
+        <button class="dp-subtab ${activeSubTab === "luyen_khi" ? "active" : ""}" data-sub="luyen_khi">⚒️ Luyện Khí</button>
       </div>
+      <div id="dpSubBody"></div>
     `;
 
-    document.getElementById("dpQiOrb").onclick = doCultivate;
-    document.getElementById("dpBtnCultivate").onclick = doCultivate;
-    document.getElementById("dpBtnAuto").onclick = () => {
-      if (autoTimer) {
-        stopAuto();
-      } else {
-        autoTimer = setInterval(doCultivate, 2000);
-        document.getElementById("dpBtnAuto").textContent = "⏱️ Tự Động Tu Luyện: BẬT";
-        doCultivate();
-      }
-    };
-    document.getElementById("dpBtnBreakStage").onclick = () => doBreakthrough(false);
-    document.getElementById("dpBtnBreakMajor").onclick = () => doBreakthrough(true);
+    container.querySelectorAll(".dp-subtab").forEach((btn) => {
+      btn.onclick = async () => {
+        if (activeSubTab === "tu_luyen") stopAuto();
+        activeSubTab = btn.dataset.sub;
+        lastCraftResult = "";
+        await render(mountContainer, window.GameCore.getPlayer());
+      };
+    });
 
-    updateControls(player);
+    await renderSubContent(document.getElementById("dpSubBody"), player);
   }
 
   window.GameCore.registerMenu("dong_phu", {
     render,
-    onPlayerUpdate: updateControls,
+    onPlayerUpdate: updateTuLuyenControls,
     onLeave: stopAuto,
   });
 })();
