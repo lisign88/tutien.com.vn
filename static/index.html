@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vạn Cổ Tiên Đồ — Game Tu Tiên (30 Cảnh Giới)</title>
+
+  <!-- Thân cây CSS -->
+  <link rel="stylesheet" href="/static/core/base.css" />
+
+  <!-- Các cành CSS riêng từng Menu -->
+  <link rel="stylesheet" href="/static/menus/auth/auth.css" />
+  <link rel="stylesheet" href="/static/menus/dong_phu/dong_phu.css" />
+  <link rel="stylesheet" href="/static/menus/bi_canh/bi_canh.css" />
+  <link rel="stylesheet" href="/static/menus/tui_do/tui_do.css" />
+  <link rel="stylesheet" href="/static/menus/van_bao_cac/van_bao_cac.css" />
+  <link rel="stylesheet" href="/static/menus/tong_mon/tong_mon.css" />
+  <link rel="stylesheet" href="/static/menus/bang_xep_hang/bang_xep_hang.css" />
+  <link rel="stylesheet" href="/static/menus/do_giam/do_giam.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-sigil">☯</span>
+      <div>
+        <h1>VẠN CỔ TIÊN ĐỒ</h1>
+        <p class="subtitle">30 Cảnh Giới · 10 Nguyên Tố · 6 Tư Chất</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="dbStatusBadge" class="badge badge-muted">Đang kiểm tra DB...</span>
+      <button id="btnLogout" class="btn btn-ghost hidden" onclick="GameCore.logout()">Đăng Xuất</button>
+    </div>
+  </header>
+
+  <!-- Cành Menu: Đăng Nhập / Nhập Đạo -->
+  <main id="authMount"></main>
+
+  <!-- Màn hình Game Chính -->
+  <main id="gameView" class="game-layout hidden">
+    <!-- Cột trái: Hồ sơ Tu Sĩ -->
+    <aside class="sidebar glass">
+      <div class="profile-header">
+        <div class="realm-seal" id="realmSeal">體</div>
+        <div>
+          <h2 id="pDaoHieu">—</h2>
+          <div class="realm-title" id="pRealm">—</div>
+          <div class="sect-tag" id="pSect">—</div>
+        </div>
+      </div>
+
+      <div class="linh-can-box">
+        <span class="label">Tư Chất & Nguyên Tố</span>
+        <strong id="pAptitude">—</strong>
+        <div id="pElements" class="elem-pills"></div>
+        <small id="pCultSpeed" style="color:var(--jade);font-size:12px;">Tốc độ tu luyện: x1.0</small>
+        <div id="pPeaks" class="peak-row"></div>
+      </div>
+
+      <div class="bars">
+        <div class="bar-item">
+          <div class="bar-label"><span>Tu Vi</span><span id="pTuViText">0 / 100</span></div>
+          <div class="progress"><div id="pTuViBar" class="progress-fill fill-gold"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Sinh Lực (HP)</span><span id="pHpText">120 / 120</span></div>
+          <div class="progress"><div id="pHpBar" class="progress-fill fill-red"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Thể Lực</span><span id="pStaminaText">100 / 100</span></div>
+          <div class="progress"><div id="pStaminaBar" class="progress-fill fill-jade"></div></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><span>Công Kích</span><strong id="pAtk">0</strong></div>
+        <div class="stat-box"><span>Phòng Thủ</span><strong id="pDef">0</strong></div>
+        <div class="stat-box"><span>Linh Thạch</span><strong id="pLinhThach" class="text-gold">0</strong></div>
+        <div class="stat-box"><span>Chiến Tích</span><strong id="pRecord">0T / 0B</strong></div>
+      </div>
+
+      <button class="btn btn-ghost btn-full" onclick="GameCore.doQuickMeditate()">🧘 Điều Tức (Hồi Đầy HP & Thể Lực)</button>
+    </aside>
+
+    <!-- Cột giữa: Thanh Menu & Vùng gắn từng cành Menu -->
+    <section class="main-panel">
+      <nav class="nav-tabs glass">
+        <button class="nav-btn active" data-menu="dong_phu" onclick="GameCore.switchMenu('dong_phu')">✨ Động Phủ</button>
+        <button class="nav-btn" data-menu="bi_canh" onclick="GameCore.switchMenu('bi_canh')">⚔️ Bí Cảnh</button>
+        <button class="nav-btn" data-menu="tui_do" onclick="GameCore.switchMenu('tui_do')">🎒 Túi Càn Khôn</button>
+        <button class="nav-btn" data-menu="van_bao_cac" onclick="GameCore.switchMenu('van_bao_cac')">🏮 Vạn Bảo Các</button>
+        <button class="nav-btn" data-menu="tong_mon" onclick="GameCore.switchMenu('tong_mon')">🏯 Tông Môn</button>
+        <button class="nav-btn" data-menu="bang_xep_hang" onclick="GameCore.switchMenu('bang_xep_hang')">🏆 Thiên Kiêu Bảng</button>
+        <button class="nav-btn" data-menu="do_giam" onclick="GameCore.switchMenu('do_giam')">📖 Đồ Giám</button>
+      </nav>
+
+      <div id="menuContainer" class="panel-card glass"></div>
+    </section>
+
+    <!-- Cột phải: Nhật Ký Tu Tiên -->
+    <aside class="log-panel glass">
+      <div class="panel-head-row">
+        <h3>📜 Nhật Ký Tu Tiên</h3>
+      </div>
+      <div id="logList" class="log-list"></div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Thân cây JS -->
+  <script src="/static/core/api.js"></script>
+  <script src="/static/core/app.js"></script>
+
+  <!-- Các cành JS riêng từng Menu -->
+  <script src="/static/menus/auth/auth.js"></script>
+  <script src="/static/menus/dong_phu/dong_phu.js"></script>
+  <script src="/static/menus/bi_canh/bi_canh.js"></script>
+  <script src="/static/menus/tui_do/tui_do.js"></script>
+  <script src="/static/menus/van_bao_cac/van_bao_cac.js"></script>
+  <script src="/static/menus/tong_mon/tong_mon.js"></script>
+  <script src="/static/menus/bang_xep_hang/bang_xep_hang.js"></script>
+  <script src="/static/menus/do_giam/do_giam.js"></script>
+</body>
+</html>

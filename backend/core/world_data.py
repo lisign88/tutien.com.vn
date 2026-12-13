@@ -1,0 +1,544 @@
+"""Thế giới Tu Tiên: 10 Nguyên Tố, 6 Tư Chất, 30 Cảnh Giới, Tông Môn, Bí Cảnh, Vạn Bảo Các."""
+
+import random
+
+# ==============================================================================
+# 1. 10 NGUYÊN TỐ (Ngũ Hành phổ biến -> Biến dị hiếm -> Vô nghìn năm có một)
+# ==============================================================================
+ELEMENTS_INFO = {
+    "Kim": {"group": "ngu_hanh", "label": "Kim", "color": "#f5d76e", "desc": "Sắc bén cương mãnh, chuyên về công kích."},
+    "Mộc": {"group": "ngu_hanh", "label": "Mộc", "color": "#51cf66", "desc": "Sinh cơ dồi dào, hồi phục mạnh mẽ."},
+    "Thủy": {"group": "ngu_hanh", "label": "Thủy", "color": "#4dabf7", "desc": "Nhu hòa linh hoạt, công thủ toàn diện."},
+    "Hỏa": {"group": "ngu_hanh", "label": "Hỏa", "color": "#ff6b6b", "desc": "Bùng nổ cuồng bạo, sát thương cực cao."},
+    "Thổ": {"group": "ngu_hanh", "label": "Thổ", "color": "#d9a066", "desc": "Hậu trọng vững chắc, phòng thủ kiên cố."},
+    "Phong": {"group": "hiem", "label": "Phong", "color": "#63e6be", "desc": "Nguyên tố hiếm — Tốc độ phiêu dật, linh khí lưu chuyển nhanh."},
+    "Lôi": {"group": "hiem", "label": "Lôi", "color": "#b197fc", "desc": "Nguyên tố hiếm — Thiên lôi bá đạo, khắc chế ma đạo & thiên kiếp."},
+    "Quang": {"group": "hiem", "label": "Quang", "color": "#fff3bf", "desc": "Nguyên tố hiếm — Thánh quang chiếu rọi, tâm cảnh kiên định."},
+    "Ám": {"group": "hiem", "label": "Ám", "color": "#9775fa", "desc": "Nguyên tố hiếm — U ám huyền bí, thôn phệ linh khí cực mạnh."},
+    "Vô": {"group": "vo", "label": "Vô", "color": "#f783ac", "desc": "Nghìn năm có một — Vô Cực Hỗn Độn, dung nạp vạn đạo!"},
+}
+
+NGU_HANH_ELEMENTS = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"]
+RARE_ELEMENTS = ["Phong", "Lôi", "Quang", "Ám"]
+
+# ==============================================================================
+# 2. 6 BẬC TƯ CHẤT (Tiên > Thiên > Cực > Thượng > Trung > Hạ)
+# ==============================================================================
+APTITUDE_ORDER = ["ha", "trung", "thuong", "cuc", "thien", "tien"]
+
+APTITUDES = {
+    "ha": {
+        "code": "ha",
+        "name": "Hạ",
+        "title": "Hạ Phẩm Tư Chất",
+        "rank": 0,
+        "speed_bonus": 100,
+        "color": "#94a3b8",
+        "desc": "4-5 nguyên tố Ngũ Hành tạp tạp, tu luyện chậm nhưng kiên trì vẫn có thể nghịch thiên.",
+    },
+    "trung": {
+        "code": "trung",
+        "name": "Trung",
+        "title": "Trung Phẩm Tư Chất",
+        "rank": 1,
+        "speed_bonus": 125,
+        "color": "#60a5fa",
+        "desc": "3 nguyên tố Ngũ Hành hoặc 4 nguyên tố kèm nguyên tố hiếm.",
+    },
+    "thuong": {
+        "code": "thuong",
+        "name": "Thượng",
+        "title": "Thượng Phẩm Tư Chất",
+        "rank": 2,
+        "speed_bonus": 155,
+        "color": "#38d9a9",
+        "desc": "Song Linh Căn Ngũ Hành hoặc Tam Linh Căn kèm nguyên tố hiếm. Đủ sức chạm Cực Cảnh Luyện Thể Tầng 10!",
+    },
+    "cuc": {
+        "code": "cuc",
+        "name": "Cực",
+        "title": "Cực Phẩm Tư Chất",
+        "rank": 3,
+        "speed_bonus": 195,
+        "color": "#c084fc",
+        "desc": "Đơn nguyên tố Ngũ Hành hoặc Song nguyên tố có biến dị hiếm. Đủ sức đột phá Trúc Cơ / Kim Đan Tầng 10!",
+    },
+    "thien": {
+        "code": "thien",
+        "name": "Thiên",
+        "title": "Thiên Phẩm Tư Chất",
+        "rank": 4,
+        "speed_bonus": 250,
+        "color": "#f59e0b",
+        "desc": "Đơn nguyên tố hiếm (Phong/Lôi/Quang/Ám) hoặc Song nguyên tố hiếm. Đủ sức chạm Trúc Cơ / Kim Đan Tầng 11!",
+    },
+    "tien": {
+        "code": "tien",
+        "name": "Tiên",
+        "title": "Tiên Phẩm Tư Chất",
+        "rank": 5,
+        "speed_bonus": 360,
+        "color": "#f472b6",
+        "desc": "Tư chất nghịch thiên (Vô nguyên tố nghìn năm có một hoặc Đơn nguyên tố hiếm cực tinh thuần). Đủ sức đạt Trúc Cơ & Kim Đan Tầng 12!",
+    },
+}
+
+
+def roll_aptitude_and_elements() -> dict:
+    """Quay ngẫu nhiên Nguyên Tố & Tư Chất theo cơ duyên (tất cả tùy duyên)."""
+    # 1/1000 cơ duyên: Nguyên tố Vô — nghìn năm có một!
+    if random.randint(1, 1000) == 1:
+        apt = APTITUDES["tien"]
+        return {
+            "aptitude_code": "tien",
+            "aptitude_name": apt["title"],
+            "elements": ["Vô"],
+            "elements_str": "Vô",
+            "linh_can": "Tiên Phẩm — Vô Nguyên Tố (Nghìn Năm Có Một)",
+            "linh_can_bonus": 500,
+        }
+
+    # Quay số lượng nguyên tố (1..5): ít nguyên tố càng tinh thuần và hiếm hơn
+    count = random.choices([1, 2, 3, 4, 5], weights=[11, 22, 28, 23, 16], k=1)[0]
+
+    # Chọn các nguyên tố cụ thể: Ngũ Hành phổ biến, Phong/Lôi/Quang/Ám hiếm hơn
+    pool_elements = NGU_HANH_ELEMENTS + RARE_ELEMENTS
+    pool_weights = [18, 18, 18, 18, 18, 4, 3.5, 2.5, 2.5]
+
+    chosen: list[str] = []
+    avail_e = pool_elements[:]
+    avail_w = pool_weights[:]
+    for _ in range(count):
+        pick = random.choices(avail_e, weights=avail_w, k=1)[0]
+        idx = avail_e.index(pick)
+        chosen.append(pick)
+        avail_e.pop(idx)
+        avail_w.pop(idx)
+
+    rare_count = sum(1 for e in chosen if e in RARE_ELEMENTS)
+
+    # Phân định 6 bậc Tư Chất dựa theo SỐ LƯỢNG nguyên tố và NGUYÊN TỐ ĐÓ LÀ GÌ
+    if count == 1:
+        if rare_count == 1:
+            # Đơn nguyên tố hiếm: có 25% cơ duyên cực tinh thuần đạt Tiên Phẩm, 75% đạt Thiên Phẩm
+            apt_code = "tien" if random.random() < 0.25 else "thien"
+        else:
+            # Đơn nguyên tố Ngũ Hành: 35% Thiên Phẩm, 65% Cực Phẩm
+            apt_code = "thien" if random.random() < 0.35 else "cuc"
+    elif count == 2:
+        if rare_count == 2:
+            apt_code = "thien"
+        elif rare_count == 1:
+            apt_code = "cuc"
+        else:
+            apt_code = "thuong"
+    elif count == 3:
+        apt_code = "thuong" if rare_count >= 1 else "trung"
+    elif count == 4:
+        apt_code = "trung" if rare_count >= 1 else "ha"
+    else:
+        apt_code = "ha"
+
+    apt = APTITUDES[apt_code]
+    # Thêm chút gia trì nếu có nguyên tố hiếm
+    bonus = apt["speed_bonus"] + rare_count * 15
+    elem_text = " · ".join(chosen)
+    root_type_label = {1: "Đơn", 2: "Song", 3: "Tam", 4: "Tứ", 5: "Ngũ"}[count]
+
+    return {
+        "aptitude_code": apt_code,
+        "aptitude_name": apt["title"],
+        "elements": chosen,
+        "elements_str": ",".join(chosen),
+        "linh_can": f"{apt['title']} — {root_type_label} Linh Căn ({elem_text})",
+        "linh_can_bonus": bonus,
+    }
+
+
+# ==============================================================================
+# 3. 30 CẤP CẢNH GIỚI TU TIÊN
+# ==============================================================================
+STANDARD_STAGES = ["Sơ Kỳ", "Trung Kỳ", "Thượng Kỳ", "Viên Mãn"]
+
+REALM_DEFINITIONS = [
+    # Cấp 1: Luyện Thể (10 tầng, tầng 10 là Cực Cảnh cho tư chất tốt từ Thượng trở lên)
+    {"level": 1, "name": "Luyện Thể", "seal": "體", "mode": "luyen_the", "min_break_stage": 9, "max_stage": 10},
+    # Cấp 2: Trúc Cơ (12 tầng: 1-9 thường, 10 Cực, 11 Thiên, 12 Tiên)
+    {"level": 2, "name": "Trúc Cơ", "seal": "築", "mode": "truc_co", "min_break_stage": 9, "max_stage": 12},
+    # Cấp 3: Kim Đan (12 tầng: phụ thuộc cả Tư Chất lẫn tầng Trúc Cơ đã đạt!)
+    {"level": 3, "name": "Kim Đan", "seal": "丹", "mode": "kim_dan", "min_break_stage": 9, "max_stage": 12},
+    # Cấp 4 -> 30: mỗi cấp 4 giai đoạn (Sơ Kỳ, Trung Kỳ, Thượng Kỳ, Viên Mãn)
+    {"level": 4, "name": "Nguyên Anh", "seal": "嬰", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 5, "name": "Hóa Thần", "seal": "神", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 6, "name": "Luyện Hư", "seal": "虛", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 7, "name": "Hợp Thể", "seal": "合", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 8, "name": "Đại Thừa", "seal": "乘", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 9, "name": "Độ Kiếp", "seal": "劫", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 10, "name": "Tán Tiên", "seal": "散", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 11, "name": "Địa Tiên", "seal": "地", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 12, "name": "Thiên Tiên", "seal": "天", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 13, "name": "Chân Tiên", "seal": "真", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 14, "name": "Huyền Tiên", "seal": "玄", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 15, "name": "Kim Tiên", "seal": "金", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 16, "name": "Thái Ất Kim Tiên", "seal": "乙", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 17, "name": "Đại La Kim Tiên", "seal": "羅", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 18, "name": "Tiên Vương", "seal": "王", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 19, "name": "Tiên Tôn", "seal": "尊", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 20, "name": "Tiên Đế", "seal": "帝", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 21, "name": "Chuẩn Thánh", "seal": "準", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 22, "name": "Thánh Nhân", "seal": "聖", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 23, "name": "Thánh Vương", "seal": "皇", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 24, "name": "Đại Thánh", "seal": "大", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 25, "name": "Thần Quân", "seal": "君", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 26, "name": "Thần Vương", "seal": "神", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 27, "name": "Thần Đế", "seal": "穹", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 28, "name": "Hỗn Nguyên Đại Đế", "seal": "元", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 29, "name": "Hồng Mông Chí Tôn", "seal": "鴻", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+    {"level": 30, "name": "Đạo Tổ", "seal": "道", "mode": "standard", "min_break_stage": 4, "max_stage": 4},
+]
+
+# Sinh bảng thông số cân bằng cho toàn bộ 30 cấp
+REALMS: list[dict] = []
+for idx, r in enumerate(REALM_DEFINITIONS):
+    scale = int(1.62 ** idx * 100)
+    REALMS.append(
+        {
+            **r,
+            "index": idx,
+            "base_tu_vi": max(100, scale),
+            "hp_gain": max(25, int(30 * (1.42 ** idx))),
+            "atk_gain": max(5, int(6 * (1.42 ** idx))),
+            "def_gain": max(3, int(3 * (1.42 ** idx))),
+            "breakthrough_rate": max(25, 94 - idx * 2),
+        }
+    )
+
+
+def get_allowed_max_stage(realm_index: int, aptitude_code: str, truc_co_peak: int = 0) -> int:
+    """Tính tầng tối đa mà nhân vật có thể đạt tới ở cảnh giới hiện tại."""
+    if realm_index >= len(REALMS):
+        return 1
+
+    realm = REALMS[realm_index]
+    apt_rank = APTITUDES.get(aptitude_code, APTITUDES["ha"])["rank"]
+
+    if realm["mode"] == "luyen_the":
+        # Tầng 1-9 cho mọi người; Tầng 10 (Cực Cảnh) dành cho tư chất tốt từ Thượng (rank >= 2) trở lên
+        return 10 if apt_rank >= 2 else 9
+
+    if realm["mode"] == "truc_co":
+        # Tầng 1-9 thường; 10 cho Cực (rank>=3); 11 cho Thiên (rank>=4); 12 cho Tiên (rank>=5)
+        if apt_rank >= 5:
+            return 12
+        if apt_rank >= 4:
+            return 11
+        if apt_rank >= 3:
+            return 10
+        return 9
+
+    if realm["mode"] == "kim_dan":
+        # Giống Trúc Cơ, NHƯNG bị giới hạn bởi tầng Trúc Cơ đã đạt (Trúc Cơ 12 mới lên được Kim Đan 12!)
+        if apt_rank >= 5:
+            by_apt = 12
+        elif apt_rank >= 4:
+            by_apt = 11
+        elif apt_rank >= 3:
+            by_apt = 10
+        else:
+            by_apt = 9
+        truc_co_cap = max(9, truc_co_peak or 9)
+        return min(by_apt, truc_co_cap)
+
+    return 4
+
+
+def get_stage_label(realm_index: int, realm_stage: int) -> str:
+    if realm_index >= len(REALMS):
+        return "Vĩnh Hằng"
+    mode = REALMS[realm_index]["mode"]
+    stage = max(1, realm_stage)
+
+    if mode == "luyen_the":
+        return "Tầng 10 (Cực Cảnh)" if stage >= 10 else f"Tầng {stage}"
+    if mode in ("truc_co", "kim_dan"):
+        if stage == 10:
+            return "Tầng 10 (Cực Cảnh)"
+        if stage == 11:
+            return "Tầng 11 (Thiên Cảnh)"
+        if stage >= 12:
+            return "Tầng 12 (Tiên Cảnh)"
+        return f"Tầng {stage}"
+    return STANDARD_STAGES[min(stage - 1, 3)]
+
+
+def get_realm_display(realm_index: int, realm_stage: int) -> str:
+    if realm_index >= len(REALMS):
+        return "Cấp 30 · Đạo Tổ Vĩnh Hằng"
+    realm = REALMS[realm_index]
+    return f"Cấp {realm['level']} · {realm['name']} {get_stage_label(realm_index, realm_stage)}"
+
+
+def calc_max_tu_vi(realm_index: int, realm_stage: int) -> int:
+    idx = min(realm_index, len(REALMS) - 1)
+    realm = REALMS[idx]
+    base = realm["base_tu_vi"]
+    stage = max(1, realm_stage)
+
+    if realm["mode"] == "standard":
+        mult = [1.0, 1.45, 2.0, 2.8][min(stage - 1, 3)]
+        return int(base * mult)
+
+    # Luyện Thể / Trúc Cơ / Kim Đan: tầng 10, 11, 12 (Cực/Thiên/Tiên) yêu cầu tu vi cao hơn hẳn
+    extra_mult = 1.0 + (stage - 1) * 0.22
+    if stage == 10:
+        extra_mult *= 1.5
+    elif stage == 11:
+        extra_mult *= 2.1
+    elif stage >= 12:
+        extra_mult *= 3.0
+    return int(base * extra_mult)
+
+
+# ==============================================================================
+# 4. TÔNG MÔN, VẠN BẢO CÁC, BÍ CẢNH
+# ==============================================================================
+SECTS = {
+    "tan_tu": {
+        "code": "tan_tu",
+        "name": "Tán Tu (Tự Do)",
+        "description": "Không ràng buộc tông môn, tự do hành tẩu tu chân giới.",
+        "tu_vi_pct": 0,
+        "atk_pct": 0,
+        "def_pct": 0,
+        "min_realm": 0,
+    },
+    "thanh_van": {
+        "code": "thanh_van",
+        "name": "Thanh Vân Môn",
+        "description": "Chính đạo danh môn, linh mạch thượng hạng. +25% tốc độ tu luyện.",
+        "tu_vi_pct": 25,
+        "atk_pct": 5,
+        "def_pct": 5,
+        "min_realm": 0,
+    },
+    "van_kiem": {
+        "code": "van_kiem",
+        "name": "Vạn Kiếm Tông",
+        "description": "Lấy kiếm nhập đạo, sát phạt quyết đoán. +30% Công Kích.",
+        "tu_vi_pct": 10,
+        "atk_pct": 30,
+        "def_pct": 0,
+        "min_realm": 0,
+    },
+    "dan_dinh": {
+        "code": "dan_dinh",
+        "name": "Đan Đỉnh Cốc",
+        "description": "Tinh thông luyện đan dưỡng sinh. +20% Tu Luyện, +20% Phòng Thủ.",
+        "tu_vi_pct": 20,
+        "atk_pct": 0,
+        "def_pct": 20,
+        "min_realm": 1,
+    },
+    "huyen_am": {
+        "code": "huyen_am",
+        "name": "Huyền Âm Ma Giáo",
+        "description": "Ma đạo bí truyền, hấp thu linh khí hung mãnh. +38% Tu Luyện, +25% Công Kích.",
+        "tu_vi_pct": 38,
+        "atk_pct": 25,
+        "def_pct": -5,
+        "min_realm": 2,
+    },
+    "thai_co_tien_cung": {
+        "code": "thai_co_tien_cung",
+        "name": "Thái Cổ Tiên Cung",
+        "description": "Thánh địa thượng giới, chỉ thu nhận cao thủ Nguyên Anh trở lên. +55% Tu Luyện, +30% Công & Thủ.",
+        "tu_vi_pct": 55,
+        "atk_pct": 30,
+        "def_pct": 30,
+        "min_realm": 3,
+    },
+}
+
+ITEMS = {
+    "tu_khi_dan": {
+        "code": "tu_khi_dan",
+        "name": "Tụ Khí Đan",
+        "type": "dan_duoc",
+        "rarity": "Phàm Phẩm",
+        "price": 30,
+        "desc": "Tăng ngay +100 Tu Vi.",
+        "tu_vi": 100,
+    },
+    "hoi_xuan_dan": {
+        "code": "hoi_xuan_dan",
+        "name": "Hồi Xuân Đan",
+        "type": "dan_duoc",
+        "rarity": "Phàm Phẩm",
+        "price": 25,
+        "desc": "Hồi đầy 100% Sinh Lực và +50 Thể Lực.",
+        "heal_full": True,
+        "stamina": 50,
+    },
+    "truc_co_dan": {
+        "code": "truc_co_dan",
+        "name": "Trúc Cơ Đan",
+        "type": "dan_duoc",
+        "rarity": "Linh Phẩm",
+        "price": 140,
+        "desc": "Tăng +400 Tu Vi và +15% tỉ lệ Đột Phá lần kế tiếp.",
+        "tu_vi": 400,
+        "breakthrough_bonus": 15,
+    },
+    "kim_nguyen_dan": {
+        "code": "kim_nguyen_dan",
+        "name": "Kim Nguyên Đan",
+        "type": "dan_duoc",
+        "rarity": "Bảo Phẩm",
+        "price": 520,
+        "desc": "Tăng +2.000 Tu Vi và +20% tỉ lệ Đột Phá.",
+        "tu_vi": 2000,
+        "breakthrough_bonus": 20,
+    },
+    "do_kiep_dan": {
+        "code": "do_kiep_dan",
+        "name": "Độ Kiếp Thần Đan",
+        "type": "dan_duoc",
+        "rarity": "Tiên Phẩm",
+        "price": 2200,
+        "desc": "Tăng +15.000 Tu Vi và +35% tỉ lệ Đột Phá.",
+        "tu_vi": 15000,
+        "breakthrough_bonus": 35,
+    },
+    "thanh_phong_kiem": {
+        "code": "thanh_phong_kiem",
+        "name": "Thanh Phong Kiếm",
+        "type": "phap_bao",
+        "rarity": "Phàm Phẩm",
+        "price": 80,
+        "desc": "Pháp bảo sơ cấp. +20 Công Kích.",
+        "atk": 20,
+        "defense": 0,
+        "hp": 0,
+    },
+    "huyen_thiet_giap": {
+        "code": "huyen_thiet_giap",
+        "name": "Huyền Thiết Hộ Giáp",
+        "type": "phap_bao",
+        "rarity": "Linh Phẩm",
+        "price": 180,
+        "desc": "Giáp rèn từ huyền thiết. +18 Phòng Thủ, +120 Sinh Lực.",
+        "atk": 0,
+        "defense": 18,
+        "hp": 120,
+    },
+    "tu_quang_kiem": {
+        "code": "tu_quang_kiem",
+        "name": "Tử Quang Phi Kiếm",
+        "type": "phap_bao",
+        "rarity": "Bảo Phẩm",
+        "price": 720,
+        "desc": "Phi kiếm thượng phẩm. +95 Công Kích, +25 Phòng Thủ, +180 Sinh Lực.",
+        "atk": 95,
+        "defense": 25,
+        "hp": 180,
+    },
+    "tru_tien_kiem": {
+        "code": "tru_tien_kiem",
+        "name": "Tru Tiên Cổ Kiếm",
+        "type": "phap_bao",
+        "rarity": "Tiên Phẩm",
+        "price": 4500,
+        "desc": "Thượng cổ thần binh. +450 Công Kích, +150 Phòng Thủ, +1.000 Sinh Lực.",
+        "atk": 450,
+        "defense": 150,
+        "hp": 1000,
+    },
+    "dan_dien_quyet": {
+        "code": "dan_dien_quyet",
+        "name": "Dẫn Khí Nhập Thể Quyết",
+        "type": "cong_phap",
+        "rarity": "Phàm Phẩm",
+        "price": 95,
+        "desc": "Công pháp cơ bản. +30% tốc độ Tu Luyện.",
+        "tu_vi_pct": 30,
+    },
+    "thai_thanh_tam_phap": {
+        "code": "thai_thanh_tam_phap",
+        "name": "Thái Thanh Tâm Pháp",
+        "type": "cong_phap",
+        "rarity": "Bảo Phẩm",
+        "price": 850,
+        "desc": "Tâm pháp thượng thừa. +75% tốc độ Tu Luyện, +40 Công Kích.",
+        "tu_vi_pct": 75,
+        "atk": 40,
+    },
+    "hon_don_tien_kinh": {
+        "code": "hon_don_tien_kinh",
+        "name": "Hỗn Độn Tiên Kinh",
+        "type": "cong_phap",
+        "rarity": "Tiên Phẩm",
+        "price": 5000,
+        "desc": "Tiên kinh thất truyền. +180% tốc độ Tu Luyện, +220 Công Kích, +220 Phòng Thủ.",
+        "tu_vi_pct": 180,
+        "atk": 220,
+        "defense": 220,
+    },
+}
+
+DUNGEONS = [
+    {
+        "code": "hac_phong_lam",
+        "name": "Hắc Phong Lâm",
+        "recommended_realm": 0,
+        "stamina_cost": 15,
+        "desc": "Rừng rậm yêu thú sơ cấp, thích hợp cho tu sĩ Luyện Thể rèn luyện.",
+        "monsters": [
+            {"name": "U Lang Yêu Thú", "hp": 85, "atk": 14, "defense": 4, "tu_vi": 50, "linh_thach": 24, "drop": "tu_khi_dan"},
+            {"name": "Hắc Hùng Tinh", "hp": 140, "atk": 21, "defense": 8, "tu_vi": 75, "linh_thach": 38, "drop": "hoi_xuan_dan"},
+        ],
+    },
+    {
+        "code": "u_minh_coc",
+        "name": "U Minh Cốc",
+        "recommended_realm": 1,
+        "stamina_cost": 20,
+        "desc": "Thung lũng âm khí dày đặc (Khuyên dùng: Trúc Cơ).",
+        "monsters": [
+            {"name": "Bạch Cốt Âm Hồn", "hp": 320, "atk": 48, "defense": 18, "tu_vi": 190, "linh_thach": 85, "drop": "truc_co_dan"},
+            {"name": "Huyết Bức Vương", "hp": 440, "atk": 62, "defense": 26, "tu_vi": 260, "linh_thach": 120, "drop": "huyen_thiet_giap"},
+        ],
+    },
+    {
+        "code": "hoa_diem_son",
+        "name": "Hỏa Diễm Sơn",
+        "recommended_realm": 2,
+        "stamina_cost": 25,
+        "desc": "Núi lửa địa tâm ẩn chứa hỏa linh tinh túy (Khuyên dùng: Kim Đan).",
+        "monsters": [
+            {"name": "Xích Hỏa Linh Thú", "hp": 900, "atk": 115, "defense": 48, "tu_vi": 620, "linh_thach": 260, "drop": "kim_nguyen_dan"},
+            {"name": "Địa Tâm Viêm Ma", "hp": 1250, "atk": 150, "defense": 65, "tu_vi": 880, "linh_thach": 360, "drop": "tu_quang_kiem"},
+        ],
+    },
+    {
+        "code": "co_tien_phe_tich",
+        "name": "Cổ Tiên Phế Tích",
+        "recommended_realm": 3,
+        "stamina_cost": 30,
+        "desc": "Di tích thượng cổ tràn ngập cơ duyên lẫn sát cơ (Khuyên dùng: Nguyên Anh+).",
+        "monsters": [
+            {"name": "Khôi Lỗi Cổ Đại", "hp": 2600, "atk": 290, "defense": 130, "tu_vi": 2200, "linh_thach": 850, "drop": "do_kiep_dan"},
+            {"name": "Hư Không Kiếm Hồn", "hp": 3800, "atk": 390, "defense": 180, "tu_vi": 3400, "linh_thach": 1250, "drop": "tru_tien_kiem"},
+        ],
+    },
+    {
+        "code": "cuu_thien_loi_vuc",
+        "name": "Cửu Thiên Lôi Vực",
+        "recommended_realm": 6,
+        "stamina_cost": 35,
+        "desc": "Cấm địa lôi đình cổ xưa dành cho cường giả Hợp Thể trở lên.",
+        "monsters": [
+            {"name": "Thiên Lôi Thần Thú", "hp": 16000, "atk": 1600, "defense": 750, "tu_vi": 18000, "linh_thach": 4200, "drop": "do_kiep_dan"},
+            {"name": "Lôi Đế Tàn Hồn", "hp": 24000, "atk": 2300, "defense": 1100, "tu_vi": 28000, "linh_thach": 6500, "drop": "hon_don_tien_kinh"},
+        ],
+    },
+]

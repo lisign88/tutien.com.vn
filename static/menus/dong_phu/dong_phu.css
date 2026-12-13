@@ -1,0 +1,64 @@
+.cultivation-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 10px;
+  gap: 16px;
+}
+.qi-orb {
+  position: relative;
+  width: 185px;
+  height: 185px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(56, 217, 169, 0.25), rgba(229, 193, 88, 0.08) 65%, transparent);
+  box-shadow: 0 0 36px rgba(56, 217, 169, 0.25), inset 0 0 24px rgba(229, 193, 88, 0.22);
+  transition: transform 0.15s ease;
+  user-select: none;
+}
+.qi-orb:hover { transform: scale(1.04); }
+.qi-orb.pulse { transform: scale(0.95); box-shadow: 0 0 55px rgba(229, 193, 88, 0.65); }
+.qi-ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2px dashed rgba(229, 193, 88, 0.55);
+  animation: dp-spin 16s linear infinite;
+}
+.qi-core { text-align: center; z-index: 2; }
+.qi-core span { display: block; font-size: 22px; font-weight: 700; color: var(--gold-soft); }
+.qi-core small { color: var(--jade); font-size: 12px; }
+@keyframes dp-spin { to { transform: rotate(360deg); } }
+
+.cultivate-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.dp-stage-info {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
+.dp-stage-info b { color: var(--gold-soft); }
+.breakthrough-hint {
+  font-size: 13.5px;
+  color: var(--gold);
+  text-align: center;
+  min-height: 20px;
+}
+.event-banner {
+  width: 100%;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  line-height: 1.5;
+}
