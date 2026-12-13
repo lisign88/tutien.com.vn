@@ -1,60 +1,75 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (Python FastAPI + PostgreSQL)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v2.0.0)
 
-Game Tu Tiên web-based được xây dựng đúng theo cấu trúc kiến trúc:
+Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
+---
+
+## Lịch sử phiên bản (Changelog)
+
+### v2.0.0 — Kiến trúc Cành Cây & Đại Thế Giới Tu Tiên
+- **Tái cấu trúc theo kiểu Cành Cây:** tách riêng từng menu thành 1 thư mục độc lập ở cả `backend/menus/` và `static/menus/` để dễ bảo trì, không lỗi chồng chéo.
+- **Hệ thống 10 Nguyên Tố (tùy duyên):**
+  - Ngũ Hành phổ biến: `Kim`, `Mộc`, `Thủy`, `Hỏa`, `Thổ`.
+  - Biến dị hiếm: `Phong`, `Lôi`, `Quang`, `Ám`.
+  - Nghìn năm có một (1/1000): `Vô`.
+- **6 Bậc Tư Chất:** `Tiên` > `Thiên` > `Cực` > `Thượng` > `Trung` > `Hạ` (phân định theo số lượng nguyên tố và nguyên tố cụ thể).
+- **30 Cấp Cảnh Giới Tu Tiên:**
+  - **Cấp 1 — Luyện Thể:** 10 tầng (Tầng 10 là *Cực Cảnh* cho tư chất Thượng trở lên).
+  - **Cấp 2 — Trúc Cơ:** 12 tầng (Tầng 10 Cực, 11 Thiên, 12 Tiên).
+  - **Cấp 3 — Kim Đan:** 12 tầng, khóa trần theo tầng Trúc Cơ đã đạt (Trúc Cơ 12 mới lên được Kim Đan 12).
+  - **Cấp 4 → 30:** *Nguyên Anh → Đạo Tổ*, mỗi cấp 4 giai đoạn (`Sơ Kỳ`, `Trung Kỳ`, `Thượng Kỳ`, `Viên Mãn`).
+- **Thêm menu mới:** `Thiên Đạo Đồ Giám` (`static/menus/do_giam/`) tra cứu toàn bộ Nguyên Tố, Tư Chất và 30 Cảnh Giới.
+- **Nâng cấp PostgreSQL:** tự động migration thêm cột mới và nâng kiểu `BIGINT` cho các chỉ số tu vi/chiến lực lớn.
+
+### v1.0.0 — Bản Khởi Tạo
+- Xây dựng lõi **FastAPI + PostgreSQL + Static HTML/JS** theo sơ đồ kiến trúc cơ bản.
+- Hỗ trợ cấu hình `.env` (PostgreSQL Offline Local & Online Neon) và file chạy nhanh `start.bat`.
+- Các tính năng nền tảng: Đăng ký/Đăng nhập, Động Phủ tu luyện, Bí Cảnh đánh yêu thú, Túi Càn Khôn, Vạn Bảo Các, Tông Môn, Thiên Kiêu Bảng.
+
+---
+
+## Cấu trúc thư mục (Kiến trúc Cành Cây)
+
+```text
+Game tu tiên/
+├── main.py                  # Gốc cây: gắn tất cả các cành API & mở web
+├── start.bat                # Chạy nhanh 1-click trên Windows
+├── .env / .env.example      # Cấu hình kết nối PostgreSQL
+├── requirements.txt         # Thư viện Python
+├── backend/
+│   ├── core/                # Thân cây Backend (dùng chung)
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   ├── security.py
+│   │   ├── world_data.py
+│   │   └── player_service.py
+│   └── menus/               # Các cành Backend riêng từng Menu
+│       ├── auth/            # Đăng nhập, Nhập đạo, Hồ sơ, Nhật ký
+│       ├── dong_phu/        # Tu luyện, Điều tức, Đột phá 30 cảnh giới
+│       ├── bi_canh/         # Đánh yêu thú
+│       ├── tui_do/          # Dùng đan dược & Trang bị
+│       ├── van_bao_cac/     # Cửa hàng
+│       ├── tong_mon/        # Gia nhập Tông Môn
+│       └── bang_xep_hang/   # Thiên Kiêu Bảng
+└── static/
+    ├── index.html           # Khung vỏ chính
+    ├── core/                # Thân cây Frontend (base.css, api.js, app.js)
+    └── menus/               # Các cành Frontend riêng từng Menu (js + css)
+        ├── auth/
+        ├── dong_phu/
+        ├── bi_canh/
+        ├── tui_do/
+        ├── van_bao_cac/
+        ├── tong_mon/
+        ├── bang_xep_hang/
+        └── do_giam/         # Thiên Đạo Đồ Giám (10 Nguyên Tố, 6 Tư Chất, 30 Cảnh Giới)
 ```
-Frontend (static: HTML + CSS + JS)
-          ▲
-          │ HTTP / REST API
-          ▼
-Backend (FastAPI - main.py + backend/)
-          ▲
-          │ SQLAlchemy ORM (.env)
-          ▼
-Database (PostgreSQL - Offline Local hoặc Online Neon)
-```
 
-## Cấu trúc thư mục
-
-- `main.py` — File khởi chạy chính (API FastAPI + tự mở trình duyệt + phục vụ Frontend).
-- `start.bat` — File chạy nhanh 1-click trên Windows (tự tạo `.venv`, cài thư viện, chạy `main.py`).
-- `.env` / `.env.example` — Cấu hình kết nối **PostgreSQL** (hỗ trợ cả **Offline Local** lẫn **Online Neon**).
-- `backend/`
-  - `config.py` — Đọc cấu hình từ `.env`.
-  - `database.py` — Kết nối PostgreSQL qua SQLAlchemy (`pg8000` / `psycopg`), tự xử lý SSL cho Neon.
-  - `models.py` — Các bảng PostgreSQL: `players`, `inventory_items`, `cultivation_logs`.
-  - `game_data.py` — Cảnh giới (Luyện Khí → Độ Kiếp), Linh căn, Tông môn, Bí cảnh, Vạn Bảo Các.
-  - `game_logic.py` — Logic tu luyện, kỳ ngộ, đột phá & độ thiên kiếp, đánh yêu thú, túi đồ, tông môn.
-  - `routes.py` — REST API (`/api/...`).
-- `static/`
-  - `index.html`, `style.css`, `app.js` — Giao diện Thủy Mặc Tiên Hiệp.
-
-## Cách cấu hình PostgreSQL (`.env`)
-
-### Cách 1: Online miễn phí với Neon (nhanh nhất, không cần cài PostgreSQL trên máy)
-1. Truy cập https://neon.tech → tạo project miễn phí → copy **Connection String**.
-2. Mở file `.env`, dán vào dòng `DATABASE_URL=...`:
-   ```env
-   DATABASE_URL=postgresql://user:password@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
-   ```
-
-### Cách 2: Offline (PostgreSQL cài trên máy local)
-1. Tạo database tên `tu_tien` trong pgAdmin hoặc `psql`:
-   ```sql
-   CREATE DATABASE tu_tien;
-   ```
-2. Cập nhật tài khoản/mật khẩu trong `.env`:
-   ```env
-   DATABASE_URL=postgresql+pg8000://postgres:MAT_KHAU_CUA_BAN@localhost:5432/tu_tien
-   ```
+---
 
 ## Cách chạy game
 
-- **Cách nhanh nhất (Windows):** Nháy đúp vào file `start.bat`.
-- **Chạy bằng terminal:**
-  ```powershell
-  python -m venv .venv
-  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-  .\.venv\Scripts\python.exe main.py
-  ```
-- Mở trình duyệt tại: `http://127.0.0.1:8000` (API Docs: `http://127.0.0.1:8000/docs`).
+1. Mở file `.env` và điền `DATABASE_URL` PostgreSQL (Neon Online hoặc PostgreSQL cài trên máy).
+2. Nháy đúp vào `start.bat` (hoặc chạy `.\.venv\Scripts\python.exe main.py`).
+3. Mở trình duyệt tại `http://127.0.0.1:8000` (xem tài liệu API tại `http://127.0.0.1:8000/docs`).
