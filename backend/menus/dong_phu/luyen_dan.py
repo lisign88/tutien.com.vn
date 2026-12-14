@@ -1,4 +1,4 @@
-"""Nhánh con trong Động Phủ: Luyện Đan (7 Cấp x 9 Tinh, 6 Phẩm Chất, Tạp Chất, Đan Lôi Kiếp, Nguyên Liệu, Lò Luyện)."""
+"""Nhánh con trong Động Phủ: Luyện Đan (7 Cấp x 9 Tinh, 7 Nhóm Đan, 6 Phẩm Chất, Tạp Chất, Đan Lôi Kiếp)."""
 
 import json
 import random
@@ -11,74 +11,62 @@ from backend.core.world_data import (
     ITEMS,
     PILL_QUALITIES,
     PILL_QUALITY_ORDER,
+    REALMS,
     get_alchemy_title,
 )
 
-# 14 Đan Phương chuyên biệt cho từng bậc Luyện Đan & Cảnh Giới
+DAN_GROUP_LABELS = {
+    "tu_vi": "✨ Tăng Tu Vi",
+    "chua_thuong": "💚 Chữa Thương",
+    "ngo_dao": "🧠 Ngộ Đạo",
+    "than_thuc": "👁️ Thần Thức",
+    "the_chat": "💪 Thể Chất",
+    "luc_chien": "🔥 Lực Chiến",
+    "dac_biet": "⭐ Đặc Biệt",
+}
+
+# 24 Đan Phương phủ đủ 7 nhóm tác dụng & 7 bậc Luyện Đan
 DAN_RECIPES = [
-    # Bậc 0: Phụ Trợ (Luyện Thể)
-    {
-        "code": "luyen_the_tan", "tier": 0, "realm_label": "Luyện Thể", "cost_stamina": 8,
-        "base_rate": 38, "materials": {"linh_thao": 2},
-    },
-    {
-        "code": "hoi_xuan_dan", "tier": 0, "realm_label": "Luyện Thể", "cost_stamina": 8,
-        "base_rate": 40, "materials": {"linh_thao": 1, "huyet_sam": 1},
-    },
-    # Bậc 1: Học Đồ (Trúc Cơ)
-    {
-        "code": "tu_khi_dan", "tier": 1, "realm_label": "Luyện Thể / Trúc Cơ", "cost_stamina": 12,
-        "base_rate": 32, "materials": {"tu_linh_hoa": 2, "huyet_sam": 1},
-    },
-    {
-        "code": "truc_co_dan", "tier": 1, "realm_label": "Trúc Cơ", "cost_stamina": 14,
-        "base_rate": 28, "materials": {"tu_linh_hoa": 2, "ngoc_tuy_chi": 2},
-    },
-    # Bậc 2: Đại Sư (Kim Đan) — bắt đầu có Đan Lôi Kiếp nếu ra phẩm chất Cực/Thiên/Tiên!
-    {
-        "code": "kim_nguyen_dan", "tier": 2, "realm_label": "Kim Đan", "cost_stamina": 18,
-        "base_rate": 26, "materials": {"hoa_duong_qua": 2, "kim_linh_can": 2},
-    },
-    {
-        "code": "huyet_khi_dan", "tier": 2, "realm_label": "Kim Đan", "cost_stamina": 18,
-        "base_rate": 25, "materials": {"hoa_duong_qua": 2, "huyet_sam": 3},
-    },
-    # Bậc 3: Tông Sư (Nguyên Anh / Hóa Thần)
-    {
-        "code": "nguyen_anh_dan", "tier": 3, "realm_label": "Nguyên Anh", "cost_stamina": 22,
-        "base_rate": 24, "materials": {"u_minh_lien": 2, "thien_tinh_thao": 2},
-    },
-    {
-        "code": "hoa_than_linh_dan", "tier": 3, "realm_label": "Hóa Thần", "cost_stamina": 24,
-        "base_rate": 22, "materials": {"u_minh_lien": 3, "thien_tinh_thao": 2},
-    },
-    # Bậc 4: Đan Vương (Luyện Hư / Hợp Thể)
-    {
-        "code": "luyen_hu_dan", "tier": 4, "realm_label": "Luyện Hư", "cost_stamina": 26,
-        "base_rate": 20, "materials": {"long_huyet_hoa": 2, "thai_at_moc": 2},
-    },
-    {
-        "code": "hop_the_than_dan", "tier": 4, "realm_label": "Hợp Thể", "cost_stamina": 28,
-        "base_rate": 18, "materials": {"long_huyet_hoa": 3, "thai_at_moc": 2},
-    },
-    # Bậc 5: Đan Thánh (Đại Thừa / Độ Kiếp)
-    {
-        "code": "dai_thua_tien_dan", "tier": 5, "realm_label": "Đại Thừa", "cost_stamina": 32,
-        "base_rate": 18, "materials": {"phuong_hoang_chi": 2, "loi_van_qua": 2},
-    },
-    {
-        "code": "do_kiep_dan", "tier": 5, "realm_label": "Độ Kiếp", "cost_stamina": 35,
-        "base_rate": 16, "materials": {"phuong_hoang_chi": 3, "loi_van_qua": 3},
-    },
-    # Bậc 6: Đan Đế (Tiên Giới)
-    {
-        "code": "cuu_chuyen_tien_dan", "tier": 6, "realm_label": "Tiên Giới", "cost_stamina": 40,
-        "base_rate": 15, "materials": {"hon_don_lien": 2, "tien_tuy_tinh": 2},
-    },
-    {
-        "code": "hon_don_dao_dan", "tier": 6, "realm_label": "Đỉnh Cao Tiên Giới", "cost_stamina": 45,
-        "base_rate": 12, "materials": {"hon_don_lien": 3, "tien_tuy_tinh": 3},
-    },
+    # --- Bậc 0: Phụ Trợ ---
+    {"code": "luyen_the_tan", "group": "tu_vi", "tier": 0, "realm_label": "Luyện Thể", "cost_stamina": 8, "base_rate": 38, "materials": {"linh_thao": 2}},
+    {"code": "hoi_xuan_dan", "group": "chua_thuong", "tier": 0, "realm_label": "Luyện Thể", "cost_stamina": 8, "base_rate": 40, "materials": {"linh_thao": 1, "huyet_sam": 1}},
+
+    # --- Bậc 1: Học Đồ ---
+    {"code": "tu_khi_dan", "group": "tu_vi", "tier": 1, "realm_label": "Luyện Thể / Trúc Cơ", "cost_stamina": 12, "base_rate": 32, "materials": {"tu_linh_hoa": 2, "huyet_sam": 1}},
+    {"code": "truc_co_dan", "group": "tu_vi", "tier": 1, "realm_label": "Trúc Cơ", "cost_stamina": 14, "base_rate": 28, "materials": {"tu_linh_hoa": 2, "ngoc_tuy_chi": 2}},
+    {"code": "tay_tuy_dan", "group": "the_chat", "tier": 1, "realm_label": "Trúc Cơ+", "cost_stamina": 14, "base_rate": 30, "materials": {"huyet_sam": 2, "ngoc_tuy_chi": 1}},
+
+    # --- Bậc 2: Đại Sư (từ bậc này trở lên có Đan Lôi Kiếp nếu ra Cực/Thiên/Tiên Phẩm!) ---
+    {"code": "kim_nguyen_dan", "group": "tu_vi", "tier": 2, "realm_label": "Kim Đan", "cost_stamina": 18, "base_rate": 26, "materials": {"hoa_duong_qua": 2, "kim_linh_can": 2}},
+    {"code": "sinh_co_ngoc_lo_dan", "group": "chua_thuong", "tier": 2, "realm_label": "Kim Đan+", "cost_stamina": 16, "base_rate": 30, "materials": {"tu_linh_hoa": 2, "hoa_duong_qua": 1}},
+    {"code": "huyet_khi_dan", "group": "the_chat", "tier": 2, "realm_label": "Kim Đan", "cost_stamina": 18, "base_rate": 25, "materials": {"hoa_duong_qua": 2, "huyet_sam": 3}},
+    {"code": "cuong_bao_huyet_dan", "group": "luc_chien", "tier": 2, "realm_label": "Kim Đan+", "cost_stamina": 18, "base_rate": 28, "materials": {"hoa_duong_qua": 2, "kim_linh_can": 1}},
+
+    # --- Bậc 3: Tông Sư ---
+    {"code": "nguyen_anh_dan", "group": "tu_vi", "tier": 3, "realm_label": "Nguyên Anh", "cost_stamina": 22, "base_rate": 24, "materials": {"u_minh_lien": 2, "thien_tinh_thao": 2}},
+    {"code": "hoa_than_linh_dan", "group": "tu_vi", "tier": 3, "realm_label": "Hóa Thần", "cost_stamina": 24, "base_rate": 22, "materials": {"u_minh_lien": 3, "thien_tinh_thao": 2}},
+    {"code": "dinh_than_dan", "group": "than_thuc", "tier": 3, "realm_label": "Nguyên Anh+ (Bắt buộc)", "min_realm_craft": 3, "cost_stamina": 24, "base_rate": 24, "materials": {"u_minh_lien": 2, "thien_tinh_thao": 2}},
+    {"code": "thai_thanh_thanh_tam_dan", "group": "dac_biet", "tier": 3, "realm_label": "Thái Thanh Tâm Pháp", "cost_stamina": 24, "base_rate": 22, "materials": {"u_minh_lien": 2, "kim_linh_can": 2}},
+    {"code": "kiem_tam_thong_minh_dan", "group": "dac_biet", "tier": 3, "realm_label": "Cửu Thiên Kiếm Quyết", "cost_stamina": 24, "base_rate": 22, "materials": {"thien_tinh_thao": 2, "kim_linh_can": 2}},
+
+    # --- Bậc 4: Đan Vương ---
+    {"code": "luyen_hu_dan", "group": "tu_vi", "tier": 4, "realm_label": "Luyện Hư", "cost_stamina": 26, "base_rate": 20, "materials": {"long_huyet_hoa": 2, "thai_at_moc": 2}},
+    {"code": "hop_the_than_dan", "group": "tu_vi", "tier": 4, "realm_label": "Hợp Thể", "cost_stamina": 28, "base_rate": 18, "materials": {"long_huyet_hoa": 3, "thai_at_moc": 2}},
+    {"code": "ngo_dao_tra_dan", "group": "ngo_dao", "tier": 4, "realm_label": "Bậc Cao (Ngộ Đạo)", "cost_stamina": 28, "base_rate": 20, "materials": {"thai_at_moc": 3, "thien_tinh_thao": 2}},
+    {"code": "long_tuong_luyen_the_dan", "group": "the_chat", "tier": 4, "realm_label": "Luyện Hư+", "cost_stamina": 28, "base_rate": 20, "materials": {"long_huyet_hoa": 3, "hoa_duong_qua": 2}},
+    {"code": "thien_ma_giai_the_dan", "group": "luc_chien", "tier": 4, "realm_label": "Luyện Hư+", "cost_stamina": 26, "base_rate": 22, "materials": {"long_huyet_hoa": 2, "u_minh_lien": 2}},
+
+    # --- Bậc 5: Đan Thánh ---
+    {"code": "dai_thua_tien_dan", "group": "tu_vi", "tier": 5, "realm_label": "Đại Thừa", "cost_stamina": 32, "base_rate": 18, "materials": {"phuong_hoang_chi": 2, "loi_van_qua": 2}},
+    {"code": "do_kiep_dan", "group": "tu_vi", "tier": 5, "realm_label": "Độ Kiếp", "cost_stamina": 35, "base_rate": 16, "materials": {"phuong_hoang_chi": 3, "loi_van_qua": 3}},
+    {"code": "cuu_chuyen_hoan_hon_dan", "group": "chua_thuong", "tier": 5, "realm_label": "Đại Thừa+", "cost_stamina": 32, "base_rate": 20, "materials": {"phuong_hoang_chi": 2, "thai_at_moc": 2}},
+    {"code": "thai_thanh_than_thuc_dan", "group": "than_thuc", "tier": 5, "realm_label": "Nguyên Anh+ (Bắt buộc)", "min_realm_craft": 3, "cost_stamina": 34, "base_rate": 18, "materials": {"loi_van_qua": 2, "thien_tinh_thao": 3}},
+    {"code": "hon_don_nguyen_khi_dan", "group": "dac_biet", "tier": 5, "realm_label": "Hỗn Độn Tiên Kinh", "cost_stamina": 36, "base_rate": 16, "materials": {"phuong_hoang_chi": 3, "loi_van_qua": 2}},
+
+    # --- Bậc 6: Đan Đế ---
+    {"code": "cuu_chuyen_tien_dan", "group": "tu_vi", "tier": 6, "realm_label": "Tiên Giới", "cost_stamina": 40, "base_rate": 15, "materials": {"hon_don_lien": 2, "tien_tuy_tinh": 2}},
+    {"code": "hon_don_dao_dan", "group": "tu_vi", "tier": 6, "realm_label": "Đỉnh Cao Tiên Giới", "cost_stamina": 45, "base_rate": 12, "materials": {"hon_don_lien": 3, "tien_tuy_tinh": 3}},
+    {"code": "thien_dao_ngo_tam_dan", "group": "ngo_dao", "tier": 6, "realm_label": "Đan Đế (Đại Ngộ Đạo)", "cost_stamina": 42, "base_rate": 14, "materials": {"hon_don_lien": 2, "loi_van_qua": 3}},
 ]
 
 
@@ -117,7 +105,6 @@ def _calc_success_rate(player: Player, recipe: dict, mastery_entry: dict, furnac
     rank = player.alchemy_rank or 0
     star = max(1, player.alchemy_star or 1)
 
-    # Nếu luyện đan vượt 1 bậc sẽ khó hơn; luyện đan bậc thấp hơn được cộng thêm độ thuần thục nghề
     tier_diff = recipe["tier"] - rank
     rank_mod = (star - 1) * 2 - (tier_diff * 14 if tier_diff > 0 else tier_diff * 12)
 
@@ -139,9 +126,7 @@ def _get_tier_progress(player: Player, mastery: dict, furnace: dict | None) -> d
 
     next_tier_successes = sum(int(mastery.get(r["code"], {}).get("success_count", 0)) for r in next_recipes)
 
-    # Mở khóa thử luyện đan bậc trên khi đan bậc hiện tại thuần thục >= 80% và tỉ lệ thành đan > 80%
     can_try_next_tier = (best_cur_prof >= 80 and best_cur_rate > 80) if rank < len(ALCHEMY_RANKS) - 1 else False
-    # Điều kiện chính thức lên Đại Cấp: thuần thục bậc hiện tại >= 90% + luyện thành công đan bậc trên >= 3 lần!
     can_promote = (
         rank < len(ALCHEMY_RANKS) - 1
         and best_cur_prof >= 90
@@ -173,8 +158,12 @@ def get_alchemy_status(player: Player) -> dict:
         prof = int(m.get("proficiency", 0))
         succ = int(m.get("success_count", 0))
         rate = _calc_success_rate(player, r, m, furnace)
+        min_realm_craft = r.get("min_realm_craft", 0)
 
-        if r["tier"] <= rank:
+        if player.realm_index < min_realm_craft:
+            unlocked = False
+            lock_reason = f"Yêu cầu cảnh giới [{REALMS[min_realm_craft]['name']}] trở lên mới luyện được"
+        elif r["tier"] <= rank:
             unlocked = True
             lock_reason = ""
         elif r["tier"] == rank + 1 and prog["can_try_next_tier"]:
@@ -206,6 +195,8 @@ def get_alchemy_status(player: Player) -> dict:
         recipes_out.append(
             {
                 "code": r["code"],
+                "group": r["group"],
+                "group_label": DAN_GROUP_LABELS.get(r["group"], ""),
                 "name": item_meta["name"],
                 "tier": r["tier"],
                 "tier_name": ALCHEMY_RANKS[r["tier"]]["name"],
@@ -230,6 +221,7 @@ def get_alchemy_status(player: Player) -> dict:
         "star": star,
         "title": get_alchemy_title(rank, star),
         "next_rank_name": next_rank_name,
+        "groups": [{"key": k, "label": v} for k, v in DAN_GROUP_LABELS.items()],
         "furnace": {
             "code": furnace["code"],
             "name": furnace["name"],
@@ -246,11 +238,9 @@ def get_alchemy_status(player: Player) -> dict:
 
 
 def _roll_pill_quality(proficiency: int, furnace: dict, rank: int, tier: int) -> str:
-    """Quay 6 phẩm chất đan (Hạ -> Tiên): phẩm chất càng cao càng khó ra!"""
     q_bonus = furnace.get("quality_bonus", 0)
     mastery_power = proficiency + q_bonus + max(0, (rank - tier) * 18)
 
-    # Trọng số cơ bản cho [ha, trung, thuong, cuc, thien, tien]
     w_ha = max(5, 55 - mastery_power * 0.35)
     w_trung = max(12, 35 - mastery_power * 0.10)
     w_thuong = max(8, 12 + mastery_power * 0.18)
@@ -270,6 +260,10 @@ def craft_dan(db: Session, player: Player, recipe_code: str) -> dict:
     if not recipe or recipe_code not in ITEMS:
         return {"error": "Đan phương không tồn tại."}
 
+    min_realm_craft = recipe.get("min_realm_craft", 0)
+    if player.realm_index < min_realm_craft:
+        return {"error": f"Cảnh giới chưa đủ! Phải đạt [{REALMS[min_realm_craft]['name']}] trở lên mới luyện được đan này."}
+
     furnace = _get_equipped_furnace(player)
     if not furnace:
         return {"error": "Chưa trang bị Lò Luyện Đan! Hãy mua ở Vạn Bảo Các hoặc tự rèn ở Luyện Khí rồi Trang Bị trong Túi Càn Khôn."}
@@ -286,12 +280,11 @@ def craft_dan(db: Session, player: Player, recipe_code: str) -> dict:
     if player.stamina < recipe["cost_stamina"]:
         return {"error": f"Không đủ Thể Lực (cần {recipe['cost_stamina']}, hiện có {player.stamina}). Hãy Điều Tức trước."}
 
-    # Kiểm tra & trừ nguyên vật liệu
     inv_counts = _get_inventory_counts(player)
     for mat_code, need_qty in recipe["materials"].items():
         if inv_counts.get(mat_code, 0) < need_qty:
             mat_name = ITEMS[mat_code]["name"]
-            return {"error": f"Thiếu nguyên liệu [{mat_name}] (cần {need_qty}, hiện có {inv_counts.get(mat_code, 0)}). Hãy mua ở Vạn Bảo Các hoặc đi Bí Cảnh kiếm!"}
+            return {"error": f"Thiếu nguyên liệu [{mat_name}] (cần {need_qty}, hiện có {inv_counts.get(mat_code, 0)})."}
 
     for mat_code, need_qty in recipe["materials"].items():
         remaining = need_qty
@@ -328,21 +321,21 @@ def craft_dan(db: Session, player: Player, recipe_code: str) -> dict:
         thunder_forged = False
         thunder_msg = ""
 
-        # Đan bậc cao (Đại Sư trở lên: tier >= 2) đạt phẩm chất Cực/Thiên/Tiên sẽ giáng ĐAN LÔI KIẾP!
+        # Đan bậc cao (Đại Sư trở lên) phẩm chất Cực/Thiên/Tiên sẽ giáng ĐAN LÔI KIẾP!
         if recipe["tier"] >= 2 and q_code in ("cuc", "thien", "tien"):
             has_thunder_elem = any(e in (player.elements or "") for e in ("Lôi", "Vô"))
-            resist = 52 + furnace.get("thunder_resist", 0) + (18 if has_thunder_elem else 0) + min(15, player.realm_index * 2)
-            if random.randint(1, 100) <= min(95, resist):
+            tt_bonus = min(20, (player.than_thuc or 10) // 10)
+            resist = 50 + furnace.get("thunder_resist", 0) + (18 if has_thunder_elem else 0) + tt_bonus + min(15, player.realm_index * 2)
+            if random.randint(1, 100) <= min(96, resist):
                 thunder_forged = True
                 impurity = max(0, impurity - 4)
-                thunder_msg = " ⚡ Đan Lôi Kiếp giáng xuống tôi luyện thành công! Dược lực tăng thêm +20%!"
+                thunder_msg = " ⚡ Đan Lôi Kiếp tôi luyện thành công! Dược lực tăng thêm +20%!"
             else:
-                # Không chịu nổi Đan Lôi -> giáng 1 phẩm chất
                 idx = PILL_QUALITY_ORDER.index(q_code)
                 q_code = PILL_QUALITY_ORDER[max(0, idx - 1)]
                 q_info = PILL_QUALITIES[q_code]
                 impurity = random.randint(q_info["impurity_min"], q_info["impurity_max"])
-                thunder_msg = f" ⚡ Đan Lôi Kiếp quá mạnh, viên đan bị chấn thương giáng xuống [{q_info['name']}]!"
+                thunder_msg = f" ⚡ Đan Lôi Kiếp quá mạnh, viên đan bị giáng xuống [{q_info['name']}]!"
 
         add_item_to_inventory(
             db,
@@ -354,7 +347,6 @@ def craft_dan(db: Session, player: Player, recipe_code: str) -> dict:
             thunder_forged=thunder_forged,
         )
 
-        # Tự động tăng Tinh (1 -> 9 Tinh) trong cùng cấp khi luyện thuần thục đan bậc hiện tại
         mastery[recipe_code] = entry
         _save_mastery(player, mastery)
         new_prog = _get_tier_progress(player, mastery, furnace)
@@ -375,13 +367,12 @@ def craft_dan(db: Session, player: Player, recipe_code: str) -> dict:
         db.refresh(player)
         return {"success": True, "quality": q_info["name"], "impurity": impurity, "thunder_forged": thunder_forged, "message": msg}
 
-    # Thất bại vẫn tăng +6% độ thuần thục nhờ rút kinh nghiệm!
     entry["proficiency"] = min(100, int(entry.get("proficiency", 0)) + 6)
     mastery[recipe_code] = entry
     _save_mastery(player, mastery)
     msg = (
         f"💨 Lò đan bốc khói, luyện [{item_meta['name']}] thất bại (tỉ lệ {final_rate}%). "
-        f"Rút kinh nghiệm hỏa hầu: Thuần thục tăng lên {entry['proficiency']}%."
+        f"Thuần thục tăng lên {entry['proficiency']}%."
     )
     add_log(db, player, "vat_pham", msg)
     db.commit()

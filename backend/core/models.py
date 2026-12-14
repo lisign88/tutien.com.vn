@@ -61,6 +61,15 @@ class Player(Base):
     alchemy_star: Mapped[int] = mapped_column(Integer, default=1)
     alchemy_mastery: Mapped[str] = mapped_column(Text, default="{}")
 
+    # Thần Thức, Ngộ Đạo & Buff/Debuff chiến đấu tạm thời từ Đan Dược
+    than_thuc: Mapped[int] = mapped_column(Integer, default=10)
+    enlightenment_turns: Mapped[int] = mapped_column(Integer, default=0)
+    enlightenment_mult: Mapped[int] = mapped_column(Integer, default=100)  # 200 = x2, 300 = x3
+    temp_atk_pct: Mapped[int] = mapped_column(Integer, default=0)
+    temp_buff_battles: Mapped[int] = mapped_column(Integer, default=0)
+    debuff_battles: Mapped[int] = mapped_column(Integer, default=0)
+    debuff_pct: Mapped[int] = mapped_column(Integer, default=0)
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 

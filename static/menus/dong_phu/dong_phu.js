@@ -2,6 +2,7 @@
 (() => {
   let autoTimer = null;
   let activeSubTab = "tu_luyen";
+  let activeDanGroup = "all";
   let lastBanner = "Hãy nhấn vào Linh Cầu để bắt đầu hấp thu thiên địa linh khí.";
   let lastCraftResult = "";
   let mountContainer = null;
@@ -173,9 +174,15 @@
            }`
         : `<div class="text-gold">Đã đạt đỉnh phong <b>Đan Đế</b>!</div>`;
 
+      const groups = [{ key: "all", label: "Tất Cả" }, ...(alch.groups || [])];
+      const filteredRecipes =
+        activeDanGroup === "all"
+          ? alch.recipes
+          : alch.recipes.filter((r) => r.group === activeDanGroup);
+
       bodyEl.innerHTML = `
         <h3>🔥 Đan Phòng — Luyện Đan</h3>
-        <p class="muted">7 cấp (Phụ Trợ → Đan Đế, mỗi cấp 9 Tinh) · 6 Phẩm Chất Đan · Yêu cầu Nguyên Liệu & Lò Luyện · Đan bậc Đại Sư+ phẩm chất cao có Đan Lôi Kiếp!</p>
+        <p class="muted">7 cấp (Phụ Trợ → Đan Đế, mỗi cấp 9 Tinh) · 7 nhóm tác dụng · 6 Phẩm Chất · Đan bậc Đại Sư+ phẩm chất cao có Đan Lôi Kiếp!</p>
 
         <div class="dan-status-box">
           <div class="dan-info-card">
@@ -188,10 +195,19 @@
           </div>
         </div>
 
+        <div class="dp-subtabs" style="margin-bottom:12px;">
+          ${groups
+            .map(
+              (g) =>
+                `<button class="dp-subtab dp-dan-filter ${activeDanGroup === g.key ? "active" : ""}" data-group="${g.key}">${g.label}</button>`
+            )
+            .join("")}
+        </div>
+
         <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}" style="margin-top:0;margin-bottom:14px;">${lastCraftResult}</div>
 
         <div class="card-grid">
-          ${alch.recipes
+          ${filteredRecipes
             .map((r) => {
               const matsHtml = r.materials
                 .map(
@@ -212,6 +228,7 @@
                     <span class="item-title">${r.name}</span>
                     <span class="rarity">${r.tier_name}</span>
                   </div>
+                  <div style="font-size:11.5px;color:var(--jade);margin-bottom:4px;">${r.group_label}</div>
                   <p class="item-desc">${r.desc}</p>
                   <div class="dp-meta-row" style="margin-top:6px;">
                     <span>🏔️ ${r.realm_label}</span>
@@ -235,6 +252,13 @@
             .join("")}
         </div>
       `;
+
+      bodyEl.querySelectorAll(".dp-dan-filter").forEach((b) => {
+        b.onclick = async () => {
+          activeDanGroup = b.dataset.group;
+          await renderSubContent(bodyEl, window.GameCore.getPlayer());
+        };
+      });
 
       const promoBtn = document.getElementById("dpBtnPromoteAlch");
       if (promoBtn) {

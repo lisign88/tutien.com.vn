@@ -86,8 +86,18 @@ def compute_effective_stats(player: Player) -> dict:
 
     total_atk = int((player.atk + bonus_atk) * (1 + sect["atk_pct"] / 100))
     total_def = max(1, int((player.defense + bonus_def) * (1 + sect["def_pct"] / 100)))
+
+    # Áp dụng Buff Lực Chiến tạm thời hoặc Trạng thái Suy Yếu (tác dụng phụ của đan)
+    if (player.temp_buff_battles or 0) > 0 and (player.temp_atk_pct or 0) > 0:
+        total_atk = int(total_atk * (1 + player.temp_atk_pct / 100))
+    elif (player.debuff_battles or 0) > 0 and (player.debuff_pct or 0) > 0:
+        total_atk = max(1, int(total_atk * (1 - player.debuff_pct / 100)))
+        total_def = max(1, int(total_def * (1 - player.debuff_pct / 100)))
+
     total_max_hp = player.max_hp + bonus_hp
     cultivation_multiplier = (player.linh_can_bonus / 100.0) * (1 + tu_vi_pct / 100.0)
+    if (player.enlightenment_turns or 0) > 0 and (player.enlightenment_mult or 100) > 100:
+        cultivation_multiplier *= player.enlightenment_mult / 100.0
 
     return {
         "effective_atk": total_atk,
@@ -207,5 +217,12 @@ def serialize_player(player: Player) -> dict:
         "alchemy_rank": alchemy_rank,
         "alchemy_star": alchemy_star,
         "alchemy_title": get_alchemy_title(alchemy_rank, alchemy_star),
+        "than_thuc": player.than_thuc or 10,
+        "enlightenment_turns": player.enlightenment_turns or 0,
+        "enlightenment_mult": player.enlightenment_mult or 100,
+        "temp_atk_pct": player.temp_atk_pct or 0,
+        "temp_buff_battles": player.temp_buff_battles or 0,
+        "debuff_battles": player.debuff_battles or 0,
+        "debuff_pct": player.debuff_pct or 0,
         "inventory": inventory_data,
     }

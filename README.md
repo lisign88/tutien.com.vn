@@ -1,10 +1,20 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.0.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.1.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v3.1.0 — 27 Đan Dược Thuộc 7 Nhóm Tác Dụng Chuyên Biệt
+- **7 nhóm đan dược** có bộ lọc riêng ngay trong Đan Phòng:
+  1. **Tăng Tu Vi** (12 loại từ Luyện Thể đến Đỉnh Cao Tiên Giới).
+  2. **Chữa Thương** (3 cấp: *Hồi Xuân Đan*, *Sinh Cơ Ngọc Lộ Đan*, *Cửu Chuyển Hoàn Hồn Đan* — giải trừ trạng thái Suy Yếu).
+  3. **Ngộ Đạo** (bậc cao: *Ngộ Đạo Cổ Trà Đan* x2 Tu Vi 10 lượt, *Thiên Đạo Ngộ Tâm Đan* x3 Tu Vi 15 lượt).
+  4. **Tăng Thần Thức** (*Định Thần Linh Đan*, *Thái Thanh Thần Thức Đan* — yêu cầu **Nguyên Anh+** mới luyện & dùng được; tăng Bạo Kích & kháng Đan Lôi Kiếp).
+  5. **Tăng Cường Thể Chất** (*Tẩy Tủy Phạt Mao Đan*, *Huyết Khí Đại Đan*, *Long Tượng Luyện Thể Đan*).
+  6. **Tăng Lực Chiến Tạm Thời có Tác Dụng Phụ** (*Cuồng Bạo Huyết Đan*, *Thiên Ma Giải Thể Đan* — bộc phát Công Kích 3 trận, mất HP & Suy Yếu sau khi hết thuốc).
+  7. **Đan Đặc Biệt cho Công Pháp Đặc Biệt** (*Thái Thanh Thanh Tâm Đan*, *Kiếm Tâm Thông Minh Đan*, *Hỗn Độn Nguyên Khí Đan*).
 
 ### v3.0.0 — Đại Hệ Thống Luyện Đan Đạo
 - **14 Đan Dược chuyên biệt** trải dài qua các cảnh giới (từ *Luyện Thể Tán* đến *Hỗn Độn Đạo Đan*).

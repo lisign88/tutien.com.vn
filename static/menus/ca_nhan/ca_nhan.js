@@ -85,8 +85,21 @@
           <div class="cn-row"><span>Thể Lực</span><strong>${player.stamina} / ${player.max_stamina}</strong></div>
           <div class="cn-row"><span>Công Kích (ATK)</span><strong>${player.atk.toLocaleString()}</strong></div>
           <div class="cn-row"><span>Phòng Thủ (DEF)</span><strong>${player.defense.toLocaleString()}</strong></div>
+          <div class="cn-row"><span>👁️ Thần Thức</span><strong style="color:#c084fc">${player.than_thuc || 10}</strong></div>
           <div class="cn-row"><span>Linh Thạch</span><strong class="text-gold">💎 ${player.linh_thach.toLocaleString()}</strong></div>
           <div class="cn-row"><span>Chiến Tích</span><strong>${player.wins} Thắng · ${player.losses} Bại</strong></div>
+          ${
+            (player.enlightenment_turns || 0) > 0
+              ? `<div class="cn-row"><span>🧠 Ngộ Đạo</span><strong style="color:var(--jade)">x${(player.enlightenment_mult / 100).toFixed(0)} Tu Vi (${player.enlightenment_turns} lượt)</strong></div>`
+              : ""
+          }
+          ${
+            (player.temp_buff_battles || 0) > 0
+              ? `<div class="cn-row"><span>🔥 Cuồng Bạo</span><strong class="text-gold">+${player.temp_atk_pct}% Công (${player.temp_buff_battles} trận)</strong></div>`
+              : (player.debuff_battles || 0) > 0
+              ? `<div class="cn-row"><span>🩸 Suy Yếu</span><strong style="color:#ff8a80">-${player.debuff_pct}% Công/Thủ (${player.debuff_battles} trận)</strong></div>`
+              : ""
+          }
           <div class="cn-row">
             <span>Nền Móng Cực Cảnh</span>
             <strong>

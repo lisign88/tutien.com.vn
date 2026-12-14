@@ -445,8 +445,92 @@ ITEMS = {
         "price": 220000, "desc": "Tiên đan thượng giới: +2.500.000 Tu Vi và +45% Đột Phá.", "tu_vi": 2500000, "breakthrough_bonus": 45,
     },
     "hon_don_dao_dan": {
-        "code": "hon_don_dao_dan", "name": "Hỗn Độn Đạo Đan", "type": "dan_duoc", "rarity": "Bậc 7 · Đan Đế",
+        "code": "hon_don_dao_dan", "name": "Hỗn Độn Đạo Đan", "type": "dan_duoc", "dan_group": "tu_vi", "rarity": "Bậc 7 · Đan Đế",
         "price": 650000, "desc": "Thần đan chí tôn: +8.000.000 Tu Vi và +55% Đột Phá.", "tu_vi": 8000000, "breakthrough_bonus": 55,
+    },
+
+    # --- Nhóm 2: Đan Chữa Thương (nhiều cấp bậc) ---
+    "sinh_co_ngoc_lo_dan": {
+        "code": "sinh_co_ngoc_lo_dan", "name": "Sinh Cơ Ngọc Lộ Đan", "type": "dan_duoc", "dan_group": "chua_thuong", "rarity": "Bậc 3 · Đại Sư",
+        "price": 420, "desc": "Chữa thương trung cấp: Hồi 100% HP, 100% Thể Lực và giải trừ trạng thái Suy Yếu!",
+        "heal_full": True, "stamina_full": True, "cure_debuff": True,
+    },
+    "cuu_chuyen_hoan_hon_dan": {
+        "code": "cuu_chuyen_hoan_hon_dan", "name": "Cửu Chuyển Hoàn Hồn Đan", "type": "dan_duoc", "dan_group": "chua_thuong", "rarity": "Bậc 6 · Đan Thánh",
+        "price": 45000, "desc": "Chữa thương thần phẩm: Hồi đầy HP & Thể Lực, giải Suy Yếu và tăng vĩnh viễn +800 HP tối đa!",
+        "heal_full": True, "stamina_full": True, "cure_debuff": True, "perm_hp": 800,
+    },
+
+    # --- Nhóm 3: Đan Ngộ Đạo (chỉ có ở bậc cao) ---
+    "ngo_dao_tra_dan": {
+        "code": "ngo_dao_tra_dan", "name": "Ngộ Đạo Cổ Trà Đan", "type": "dan_duoc", "dan_group": "ngo_dao", "rarity": "Bậc 5 · Đan Vương",
+        "price": 12000, "desc": "Ngộ Đạo bậc cao: x2 tốc độ Tu Luyện trong 10 lượt tiếp theo + +15% Đột Phá.",
+        "enlightenment_turns": 10, "enlightenment_mult": 200, "breakthrough_bonus": 15,
+    },
+    "thien_dao_ngo_tam_dan": {
+        "code": "thien_dao_ngo_tam_dan", "name": "Thiên Đạo Ngộ Tâm Đan", "type": "dan_duoc", "dan_group": "ngo_dao", "rarity": "Bậc 7 · Đan Đế",
+        "price": 320000, "desc": "Đại Ngộ Đạo chí tôn: x3 tốc độ Tu Luyện trong 15 lượt + +30% Đột Phá.",
+        "enlightenment_turns": 15, "enlightenment_mult": 300, "breakthrough_bonus": 30,
+    },
+
+    # --- Nhóm 4: Đan Tăng Thần Thức (Nguyên Anh trở lên mới luyện & dùng được!) ---
+    "dinh_than_dan": {
+        "code": "dinh_than_dan", "name": "Định Thần Linh Đan", "type": "dan_duoc", "dan_group": "than_thuc", "rarity": "Bậc 4 · Tông Sư",
+        "price": 2400, "min_realm_use": 3,
+        "desc": "Yêu cầu Nguyên Anh+: Tăng vĩnh viễn +25 Thần Thức (tăng Bạo Kích & kháng Đan Lôi Kiếp).",
+        "perm_than_thuc": 25,
+    },
+    "thai_thanh_than_thuc_dan": {
+        "code": "thai_thanh_than_thuc_dan", "name": "Thái Thanh Thần Thức Đan", "type": "dan_duoc", "dan_group": "than_thuc", "rarity": "Bậc 6 · Đan Thánh",
+        "price": 52000, "min_realm_use": 3,
+        "desc": "Yêu cầu Nguyên Anh+: Tăng vĩnh viễn +85 Thần Thức, thần niệm bao phủ vạn dặm!",
+        "perm_than_thuc": 85,
+    },
+
+    # --- Nhóm 5: Đan Tăng Cường Thể Chất ---
+    "tay_tuy_dan": {
+        "code": "tay_tuy_dan", "name": "Tẩy Tủy Phạt Mao Đan", "type": "dan_duoc", "dan_group": "the_chat", "rarity": "Bậc 2 · Học Đồ",
+        "price": 180, "desc": "Tẩy tủy rèn cốt: tăng vĩnh viễn +100 HP tối đa, +8 Phòng Thủ, +6 Công Kích.",
+        "perm_hp": 100, "perm_def": 8, "perm_atk": 6,
+    },
+    "long_tuong_luyen_the_dan": {
+        "code": "long_tuong_luyen_the_dan", "name": "Long Tượng Luyện Thể Đan", "type": "dan_duoc", "dan_group": "the_chat", "rarity": "Bậc 5 · Đan Vương",
+        "price": 14000, "desc": "Thể chất long tượng: tăng vĩnh viễn +600 HP tối đa, +60 Phòng Thủ, +55 Công Kích.",
+        "perm_hp": 600, "perm_def": 60, "perm_atk": 55,
+    },
+
+    # --- Nhóm 6: Đan Tăng Lực Chiến Tạm Thời (CÓ TÁC DỤNG PHỤ!) ---
+    "cuong_bao_huyet_dan": {
+        "code": "cuong_bao_huyet_dan", "name": "Cuồng Bạo Huyết Đan", "type": "dan_duoc", "dan_group": "luc_chien", "rarity": "Bậc 3 · Đại Sư",
+        "price": 380,
+        "desc": "Tăng +45% Công Kích trong 3 trận Bí Cảnh! Tác dụng phụ: mất 25% HP ngay và Suy Yếu (-25% Công/Thủ) 2 trận sau đó.",
+        "temp_atk_pct": 45, "temp_buff_battles": 3, "hp_cost_pct": 25, "side_debuff_battles": 2, "side_debuff_pct": 25,
+    },
+    "thien_ma_giai_the_dan": {
+        "code": "thien_ma_giai_the_dan", "name": "Thiên Ma Giải Thể Đan", "type": "dan_duoc", "dan_group": "luc_chien", "rarity": "Bậc 5 · Đan Vương",
+        "price": 9500,
+        "desc": "Bộc phát +85% Công Kích trong 3 trận Bí Cảnh! Tác dụng phụ: mất 40% HP ngay và Suy Yếu (-30% Công/Thủ) 3 trận sau đó.",
+        "temp_atk_pct": 85, "temp_buff_battles": 3, "hp_cost_pct": 40, "side_debuff_battles": 3, "side_debuff_pct": 30,
+    },
+
+    # --- Nhóm 7: Đan Đặc Biệt (dành riêng cho Công Pháp Đặc Biệt!) ---
+    "thai_thanh_thanh_tam_dan": {
+        "code": "thai_thanh_thanh_tam_dan", "name": "Thái Thanh Thanh Tâm Đan", "type": "dan_duoc", "dan_group": "dac_biet", "rarity": "Bậc 4 · Tông Sư",
+        "price": 3600, "required_cong_phap": "thai_thanh_tam_phap",
+        "desc": "Đan đặc biệt (chỉ dùng khi trang bị [Thái Thanh Tâm Pháp]): +12.000 Tu Vi, +30 Thần Thức, +20% Đột Phá.",
+        "tu_vi": 12000, "perm_than_thuc": 30, "breakthrough_bonus": 20,
+    },
+    "kiem_tam_thong_minh_dan": {
+        "code": "kiem_tam_thong_minh_dan", "name": "Kiếm Tâm Thông Minh Đan", "type": "dan_duoc", "dan_group": "dac_biet", "rarity": "Bậc 4 · Tông Sư",
+        "price": 3800, "required_cong_phap": "cuu_thien_kiem_quyet",
+        "desc": "Đan đặc biệt (chỉ dùng khi trang bị [Cửu Thiên Kiếm Quyết]): tăng vĩnh viễn +90 Công Kích & +20 Thần Thức!",
+        "perm_atk": 90, "perm_than_thuc": 20,
+    },
+    "hon_don_nguyen_khi_dan": {
+        "code": "hon_don_nguyen_khi_dan", "name": "Hỗn Độn Nguyên Khí Đan", "type": "dan_duoc", "dan_group": "dac_biet", "rarity": "Bậc 6 · Đan Thánh",
+        "price": 68000, "required_cong_phap": "hon_don_tien_kinh",
+        "desc": "Đan đặc biệt (chỉ dùng khi trang bị [Hỗn Độn Tiên Kinh]): +500.000 Tu Vi, +120 Công, +120 Thủ, +50 Thần Thức vĩnh viễn!",
+        "tu_vi": 500000, "perm_atk": 120, "perm_def": 120, "perm_than_thuc": 50,
     },
 
     # ================= NGUYÊN VẬT LIỆU (DƯỢC LIỆU 7 BẬC) =================
@@ -515,11 +599,15 @@ ITEMS = {
     },
     "thai_thanh_tam_phap": {
         "code": "thai_thanh_tam_phap", "name": "Thái Thanh Tâm Pháp", "type": "cong_phap", "rarity": "Bảo Phẩm",
-        "price": 850, "desc": "Tâm pháp thượng thừa. +75% tốc độ Tu Luyện, +40 Công Kích.", "tu_vi_pct": 75, "atk": 40,
+        "price": 850, "desc": "Tâm pháp thượng thừa. +75% tốc độ Tu Luyện, +40 Công Kích. (Dùng được Thái Thanh Thanh Tâm Đan)", "tu_vi_pct": 75, "atk": 40,
+    },
+    "cuu_thien_kiem_quyet": {
+        "code": "cuu_thien_kiem_quyet", "name": "Cửu Thiên Kiếm Quyết", "type": "cong_phap", "rarity": "Bảo Phẩm",
+        "price": 980, "desc": "Kiếm quyết tuyệt học. +55% tốc độ Tu Luyện, +80 Công Kích. (Dùng được Kiếm Tâm Thông Minh Đan)", "tu_vi_pct": 55, "atk": 80,
     },
     "hon_don_tien_kinh": {
         "code": "hon_don_tien_kinh", "name": "Hỗn Độn Tiên Kinh", "type": "cong_phap", "rarity": "Tiên Phẩm",
-        "price": 5000, "desc": "Tiên kinh thất truyền. +180% tốc độ Tu Luyện, +220 Công Kích, +220 Phòng Thủ.", "tu_vi_pct": 180, "atk": 220, "defense": 220,
+        "price": 5000, "desc": "Tiên kinh thất truyền. +180% tốc độ Tu Luyện, +220 Công, +220 Thủ. (Dùng được Hỗn Độn Nguyên Khí Đan)", "tu_vi_pct": 180, "atk": 220, "defense": 220,
     },
 }
 

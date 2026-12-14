@@ -43,8 +43,11 @@ def explore_dungeon(db: Session, player: Player, dungeon_code: str) -> dict:
     m_hp = monster["hp"]
     battle_rounds = []
 
+    # Thần thức tăng tỉ lệ Bạo Kích!
+    crit_chance = min(0.55, 0.18 + (player.than_thuc or 10) * 0.0015)
+
     for rnd in range(1, 21):
-        crit = 1.6 if random.random() < 0.18 else 1.0
+        crit = 1.6 if random.random() < crit_chance else 1.0
         p_dmg = max(1, int((eff["effective_atk"] - monster["defense"] * 0.55) * random.uniform(0.9, 1.15) * crit))
         m_hp -= p_dmg
         crit_txt = " (Bạo Kích!)" if crit > 1.0 else ""
@@ -93,6 +96,21 @@ def explore_dungeon(db: Session, player: Player, dungeon_code: str) -> dict:
         player.losses += 1
         summary = f"Tại {dungeon['name']}, đạo hữu thất thủ trước {monster['name']} và phải độn thổ rút lui."
 
+    # Cập nhật số trận Buff Lực Chiến tạm thời / Suy Yếu (tác dụng phụ)
+    status_note = ""
+    if (player.temp_buff_battles or 0) > 0:
+        player.temp_buff_battles -= 1
+        if player.temp_buff_battles <= 0:
+            player.temp_atk_pct = 0
+            if (player.debuff_battles or 0) > 0:
+                status_note = f" (Hết dược lực Cuồng Bạo — rơi vào trạng thái Suy Yếu -{player.debuff_pct}% Công/Thủ trong {player.debuff_battles} trận!)"
+    elif (player.debuff_battles or 0) > 0:
+        player.debuff_battles -= 1
+        if player.debuff_battles <= 0:
+            player.debuff_pct = 0
+            status_note = " (Trạng thái Suy Yếu đã tan biến!)"
+
+    summary = summary + status_note
     add_log(db, player, "chien_dau", summary)
     db.commit()
     db.refresh(player)

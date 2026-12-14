@@ -44,10 +44,19 @@ def cultivate(db: Session, player: Player) -> dict:
         event_type = "binh_thuong"
         msg = f"Bế quan thổ nạp linh khí, Tu Vi tăng +{raw_gain:,}."
 
+    # Tiêu hao 1 lượt Ngộ Đạo nếu đang có buff Ngộ Đạo
+    enlight_note = ""
+    if (player.enlightenment_turns or 0) > 0:
+        player.enlightenment_turns -= 1
+        enlight_note = f" [Ngộ Đạo x{(player.enlightenment_mult or 100)/100:.0f}, còn {player.enlightenment_turns} lượt]"
+        if player.enlightenment_turns <= 0:
+            player.enlightenment_mult = 100
+
     player.tu_vi = min(player.max_tu_vi, player.tu_vi + raw_gain)
     player.stamina = min(player.max_stamina, player.stamina + 3)
     player.hp = min(eff["effective_max_hp"], player.hp + max(5, eff["effective_max_hp"] // 25))
 
+    msg = msg + enlight_note
     add_log(db, player, "tu_luyen", msg)
     db.commit()
     db.refresh(player)
