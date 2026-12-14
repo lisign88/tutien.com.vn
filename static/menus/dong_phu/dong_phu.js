@@ -154,39 +154,104 @@
     }
 
     if (activeSubTab === "luyen_dan") {
-      const data = await window.GameAPI.request("/dong-phu/luyen-dan/recipes");
+      const alch = await window.GameAPI.request("/dong-phu/luyen-dan/status");
+      const furnaceHtml = alch.furnace
+        ? `<b class="text-gold">${alch.furnace.name}</b> (${alch.furnace.rarity})<br/>
+           <small class="muted" style="margin:0">+${alch.furnace.rate_bonus}% thành đan · +${alch.furnace.quality_bonus}% phẩm chất · +${alch.furnace.thunder_resist}% kháng Đan Lôi</small>`
+        : `<span style="color:#ff8a80"><b>Chưa trang bị Lò Luyện Đan!</b></span><br/>
+           <small class="muted" style="margin:0">Hãy mua Lò ở Vạn Bảo Các hoặc tự rèn ở Luyện Khí, rồi Trang Bị trong Túi Càn Khôn.</small>`;
+
+      const prog = alch.progress;
+      const promoteHtml = alch.next_rank_name
+        ? `<div>Tiến độ lên <b>${alch.next_rank_name}</b>:</div>
+           <div>• Thuần thục bậc hiện tại: <b>${prog.best_cur_prof}% / 90%</b> (Tỉ lệ: <b>${prog.best_cur_rate}%</b> &gt; 80%)</div>
+           <div>• Luyện thành công đan bậc trên: <b>${prog.next_tier_successes} / 3 lần</b></div>
+           ${
+             prog.can_promote
+               ? `<button id="dpBtnPromoteAlch" class="btn btn-gold btn-sm" style="margin-top:8px;">🏆 Thăng Cấp → ${alch.next_rank_name}</button>`
+               : ""
+           }`
+        : `<div class="text-gold">Đã đạt đỉnh phong <b>Đan Đế</b>!</div>`;
+
       bodyEl.innerHTML = `
         <h3>🔥 Đan Phòng — Luyện Đan</h3>
-        <p class="muted">Tự luyện chế Đan Dược với giá rẻ hơn Vạn Bảo Các. Nguyên tố <b>Hỏa / Mộc / Vô</b> và <b>Đan Đỉnh Cốc</b> được cộng thêm tỉ lệ thành công; có 20% xuất Cực Phẩm x2 viên!</p>
+        <p class="muted">7 cấp (Phụ Trợ → Đan Đế, mỗi cấp 9 Tinh) · 6 Phẩm Chất Đan · Yêu cầu Nguyên Liệu & Lò Luyện · Đan bậc Đại Sư+ phẩm chất cao có Đan Lôi Kiếp!</p>
+
+        <div class="dan-status-box">
+          <div class="dan-info-card">
+            <h4>🎖️ Cấp Luyện Đan: <span class="text-gold">${alch.title}</span></h4>
+            ${promoteHtml}
+          </div>
+          <div class="dan-info-card">
+            <h4>🔥 Lò Luyện Đan Đang Dùng</h4>
+            ${furnaceHtml}
+          </div>
+        </div>
+
+        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}" style="margin-top:0;margin-bottom:14px;">${lastCraftResult}</div>
+
         <div class="card-grid">
-          ${data.recipes
-            .map(
-              (r) => `
-            <div class="item-card">
-              <div>
-                <div class="item-top">
-                  <span class="item-title">${r.name}</span>
-                  <span class="rarity">${r.rarity}</span>
+          ${alch.recipes
+            .map((r) => {
+              const matsHtml = r.materials
+                .map(
+                  (m) =>
+                    `<span class="dan-mat-chip ${m.have >= m.need ? "dan-mat-ok" : "dan-mat-miss"}">${m.name}: ${m.have}/${m.need}</span>`
+                )
+                .join("");
+              const canClick = r.unlocked && alch.furnace && r.has_all_mats;
+              let btnLabel = "🔥 Khai Lò Luyện";
+              if (!alch.furnace) btnLabel = "Cần Lò Luyện";
+              else if (!r.unlocked) btnLabel = "Chưa Mở Khóa";
+              else if (!r.has_all_mats) btnLabel = "Thiếu Nguyên Liệu";
+
+              return `
+              <div class="item-card ${r.unlocked ? "" : "dan-locked"}">
+                <div>
+                  <div class="item-top">
+                    <span class="item-title">${r.name}</span>
+                    <span class="rarity">${r.tier_name}</span>
+                  </div>
+                  <p class="item-desc">${r.desc}</p>
+                  <div class="dp-meta-row" style="margin-top:6px;">
+                    <span>🏔️ ${r.realm_label}</span>
+                    <span>⚡ ${r.cost_stamina} TL</span>
+                    <span class="dp-rate">🎯 ${r.success_rate}%</span>
+                    ${r.has_thunder_tribulation ? `<span style="color:#c084fc">⚡ Có Lôi Kiếp</span>` : ""}
+                  </div>
+                  <div class="dan-mat-list">${matsHtml}</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
+                    Thuần thục: <b>${r.proficiency}%</b> · Thành công: <b>${r.success_count}</b>
+                  </div>
+                  <div class="dan-prof-bar"><div class="dan-prof-fill" style="width:${r.proficiency}%"></div></div>
+                  ${r.lock_reason ? `<div style="font-size:11.5px;color:#ff8a80;margin-top:5px;">🔒 ${r.lock_reason}</div>` : ""}
                 </div>
-                <p class="item-desc">${r.desc}</p>
-                <div class="dp-meta-row" style="margin-top:8px;">
-                  <span>💎 ${r.cost_linh_thach.toLocaleString()}</span>
-                  <span>⚡ ${r.cost_stamina} TL</span>
-                  <span class="dp-rate">🎯 ${r.success_rate}%</span>
+                <div class="item-footer" style="margin-top:6px;">
+                  <small class="muted" style="margin:0">${r.unlocked ? "Luyện để tăng thuần thục" : "Khóa"}</small>
+                  <button class="btn btn-gold btn-sm dp-craft-dan" data-code="${r.code}" ${canClick ? "" : "disabled"}>${btnLabel}</button>
                 </div>
-              </div>
-              <div class="item-footer">
-                <small class="muted" style="margin:0">${r.min_realm_name}+</small>
-                <button class="btn btn-gold btn-sm dp-craft-dan" data-code="${r.code}" ${r.unlocked ? "" : "disabled"}>
-                  ${r.unlocked ? "Khai Lò Luyện" : "Chưa Đủ Cảnh Giới"}
-                </button>
-              </div>
-            </div>`
-            )
+              </div>`;
+            })
             .join("")}
         </div>
-        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}">${lastCraftResult}</div>
       `;
+
+      const promoBtn = document.getElementById("dpBtnPromoteAlch");
+      if (promoBtn) {
+        promoBtn.onclick = async () => {
+          try {
+            const res = await window.GameAPI.request("/dong-phu/luyen-dan/promote", { method: "POST" });
+            lastCraftResult = res.result.message;
+            window.GameCore.updatePlayer(res.player);
+            window.GameCore.showToast(`🏆 Thăng cấp: ${res.result.new_title}!`);
+            window.GameCore.refreshLogs();
+            await renderSubContent(bodyEl, res.player);
+          } catch (err) {
+            window.GameCore.showToast(err.message);
+          }
+        };
+      }
+
       bodyEl.querySelectorAll(".dp-craft-dan").forEach((b) => {
         b.onclick = async () => {
           try {
@@ -196,10 +261,9 @@
             });
             lastCraftResult = res.result.message;
             window.GameCore.updatePlayer(res.player);
-            window.GameCore.showToast(res.result.success ? "🔥 Luyện đan thành công!" : "💨 Lò đan thất bại!");
+            window.GameCore.showToast(res.result.success ? "🔥 Thành đan!" : "💨 Luyện thất bại (tăng thuần thục)!");
             window.GameCore.refreshLogs();
-            const bar = document.getElementById("dpCraftResult");
-            if (bar) { bar.textContent = lastCraftResult; bar.classList.remove("hidden"); }
+            await renderSubContent(bodyEl, res.player);
           } catch (err) {
             window.GameCore.showToast(err.message);
           }

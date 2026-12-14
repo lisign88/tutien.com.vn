@@ -111,4 +111,64 @@
   border: 1px solid var(--border);
   font-size: 13.5px;
   color: var(--gold-soft);
+  line-height: 1.5;
+}
+
+.dan-status-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dan-info-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.dan-info-card h4 {
+  color: var(--gold);
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.dan-mat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dan-mat-chip {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dan-mat-ok {
+  background: rgba(56, 217, 169, 0.12);
+  color: var(--jade);
+  border-color: rgba(56, 217, 169, 0.35);
+}
+.dan-mat-miss {
+  background: rgba(239, 83, 80, 0.12);
+  color: #ff8a80;
+  border-color: rgba(239, 83, 80, 0.35);
+}
+.dan-prof-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.dan-prof-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1ea885, #f5df98);
+}
+.dan-locked {
+  opacity: 0.62;
+}
+@media (max-width: 760px) {
+  .dan-status-box { grid-template-columns: 1fr; }
 }

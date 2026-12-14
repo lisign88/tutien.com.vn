@@ -1,6 +1,7 @@
-// Cành Frontend: Menu Vạn Bảo Các (Cửa Hàng)
+// Cành Frontend: Menu Vạn Bảo Các (Có bộ lọc Dược Liệu, Lò Luyện, Đan Dược, Pháp Bảo, Công Pháp)
 (() => {
   let cachedItems = null;
+  let activeFilter = "all";
 
   async function buyItem(code) {
     try {
@@ -22,11 +23,30 @@
       cachedItems = data.items;
     }
 
+    const filters = [
+      { key: "all", label: "Tất Cả" },
+      { key: "nguyen_lieu", label: "🌿 Dược Liệu" },
+      { key: "lo_luyen", label: "🔥 Lò Luyện Đan" },
+      { key: "dan_duoc", label: "💊 Đan Dược" },
+      { key: "phap_bao", label: "⚔️ Pháp Bảo" },
+      { key: "cong_phap", label: "📖 Công Pháp" },
+    ];
+
+    const list = activeFilter === "all" ? cachedItems : cachedItems.filter((i) => i.type === activeFilter);
+
     container.innerHTML = `
-      <h3>Vạn Bảo Các</h3>
-      <p class="muted">Dùng Linh Thạch mua Đan Dược, Pháp Bảo và Công Pháp thượng thừa.</p>
+      <h3>🏮 Vạn Bảo Các</h3>
+      <p class="muted">Mua Dược Liệu luyện đan, Lò Luyện Đan, Đan Dược, Pháp Bảo và Công Pháp thượng thừa.</p>
+      <div class="dp-subtabs">
+        ${filters
+          .map(
+            (f) =>
+              `<button class="dp-subtab vbc-filter ${activeFilter === f.key ? "active" : ""}" data-filter="${f.key}">${f.label}</button>`
+          )
+          .join("")}
+      </div>
       <div class="card-grid">
-        ${cachedItems
+        ${list
           .map(
             (item) => `
           <div class="item-card">
@@ -47,6 +67,12 @@
       </div>
     `;
 
+    container.querySelectorAll(".vbc-filter").forEach((b) => {
+      b.onclick = () => {
+        activeFilter = b.dataset.filter;
+        render(container);
+      };
+    });
     container.querySelectorAll(".vbc-buy").forEach((b) => {
       b.onclick = () => buyItem(b.dataset.code);
     });

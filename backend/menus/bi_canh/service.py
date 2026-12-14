@@ -74,10 +74,20 @@ def explore_dungeon(db: Session, player: Player, dungeon_code: str) -> dict:
             add_item_to_inventory(db, player, drop_code, 1)
             dropped_item_name = ITEMS[drop_code]["name"]
 
+        # 65% tỉ lệ rơi Dược Liệu Luyện Đan phù hợp cấp Bí Cảnh!
+        herb_note = ""
+        if dungeon.get("herb_drops") and random.random() < 0.65:
+            herb_code = random.choice(dungeon["herb_drops"])
+            herb_qty = random.randint(1, 3)
+            add_item_to_inventory(db, player, herb_code, herb_qty)
+            herb_note = f", hái được [{ITEMS[herb_code]['name']} x{herb_qty}]"
+
         summary = (
             f"Tại {dungeon['name']}, đạo hữu đánh bại {monster['name']}! "
             f"Nhận +{tu_vi_gain:,} Tu Vi, +{linh_thach_gain:,} Linh Thạch"
-            + (f", rơi [{dropped_item_name}]!" if dropped_item_name else ".")
+            + (f", rơi [{dropped_item_name}]" if dropped_item_name else "")
+            + herb_note
+            + "."
         )
     else:
         player.losses += 1

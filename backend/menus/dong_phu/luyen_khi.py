@@ -1,4 +1,4 @@
-"""Nhánh con trong Động Phủ: Luyện Khí (Khí Phòng — Rèn Pháp Bảo & Tế Luyện)."""
+"""Nhánh con trong Động Phủ: Luyện Khí (Rèn Pháp Bảo & Tự Rèn Lò Luyện Đan)."""
 
 import random
 from sqlalchemy.orm import Session
@@ -8,44 +8,51 @@ from backend.core.player_service import add_item_to_inventory, add_log
 from backend.core.world_data import ITEMS, REALMS
 
 FORGE_RECIPES = [
+    # --- Tự rèn Lò Luyện Đan ---
     {
-        "code": "thanh_phong_kiem",
-        "name": "Thanh Phong Kiếm",
-        "rarity": "Phàm Phẩm",
-        "cost_linh_thach": 52,
-        "cost_stamina": 15,
-        "min_realm": 0,
-        "base_rate": 82,
-        "desc": "Rèn Thanh Phong Kiếm (+20 Công Kích). Tiết kiệm Linh Thạch hơn mua sẵn.",
+        "code": "lo_dat_nung", "name": "Thổ Nê Đan Lô", "category": "Lò Luyện Đan",
+        "rarity": "Phàm Phẩm", "cost_linh_thach": 26, "cost_stamina": 12, "min_realm": 0, "base_rate": 85,
+        "desc": "Tự rèn Lò Luyện Đan cơ bản (+6% thành đan). Rẻ hơn mua ở Vạn Bảo Các!",
     },
     {
-        "code": "huyen_thiet_giap",
-        "name": "Huyền Thiết Hộ Giáp",
-        "rarity": "Linh Phẩm",
-        "cost_linh_thach": 115,
-        "cost_stamina": 18,
-        "min_realm": 0,
-        "base_rate": 74,
+        "code": "lo_thanh_dong", "name": "Thanh Đồng Đan Lô", "category": "Lò Luyện Đan",
+        "rarity": "Linh Phẩm", "cost_linh_thach": 145, "cost_stamina": 18, "min_realm": 0, "base_rate": 75,
+        "desc": "Tự rèn Đan Lô thanh đồng (+14% thành đan, +12% phẩm chất cao, +10% kháng Đan Lôi).",
+    },
+    {
+        "code": "lo_huyen_hoa", "name": "Huyền Hỏa Đan Đỉnh", "category": "Lò Luyện Đan",
+        "rarity": "Bảo Phẩm", "cost_linh_thach": 780, "cost_stamina": 25, "min_realm": 1, "base_rate": 65,
+        "desc": "Tự rèn Bảo Đỉnh (+22% thành đan, +25% phẩm chất cao, +22% kháng Đan Lôi).",
+    },
+    {
+        "code": "lo_bat_quai", "name": "Bát Quái Tử Kim Lô", "category": "Lò Luyện Đan",
+        "rarity": "Tiên Phẩm", "cost_linh_thach": 4200, "cost_stamina": 32, "min_realm": 2, "base_rate": 54,
+        "desc": "Tự rèn Tiên Lô (+30% thành đan, +40% phẩm chất cao, +38% kháng Đan Lôi).",
+    },
+    {
+        "code": "lo_hon_don", "name": "Hỗn Độn Càn Khôn Đỉnh", "category": "Lò Luyện Đan",
+        "rarity": "Thần Phẩm", "cost_linh_thach": 21000, "cost_stamina": 40, "min_realm": 4, "base_rate": 45,
+        "desc": "Tự rèn Thần Đỉnh (+40% thành đan, +60% phẩm chất cao, +58% kháng Đan Lôi).",
+    },
+    # --- Tự rèn Pháp Bảo ---
+    {
+        "code": "thanh_phong_kiem", "name": "Thanh Phong Kiếm", "category": "Pháp Bảo",
+        "rarity": "Phàm Phẩm", "cost_linh_thach": 52, "cost_stamina": 15, "min_realm": 0, "base_rate": 82,
+        "desc": "Rèn Thanh Phong Kiếm (+20 Công Kích).",
+    },
+    {
+        "code": "huyen_thiet_giap", "name": "Huyền Thiết Hộ Giáp", "category": "Pháp Bảo",
+        "rarity": "Linh Phẩm", "cost_linh_thach": 115, "cost_stamina": 18, "min_realm": 0, "base_rate": 74,
         "desc": "Rèn Huyền Thiết Hộ Giáp (+18 Thủ, +120 HP).",
     },
     {
-        "code": "tu_quang_kiem",
-        "name": "Tử Quang Phi Kiếm",
-        "rarity": "Bảo Phẩm",
-        "cost_linh_thach": 460,
-        "cost_stamina": 25,
-        "min_realm": 1,
-        "base_rate": 64,
+        "code": "tu_quang_kiem", "name": "Tử Quang Phi Kiếm", "category": "Pháp Bảo",
+        "rarity": "Bảo Phẩm", "cost_linh_thach": 460, "cost_stamina": 25, "min_realm": 1, "base_rate": 64,
         "desc": "Rèn Tử Quang Phi Kiếm (+95 Công, +25 Thủ, +180 HP). Yêu cầu: Trúc Cơ+.",
     },
     {
-        "code": "tru_tien_kiem",
-        "name": "Tru Tiên Cổ Kiếm",
-        "rarity": "Tiên Phẩm",
-        "cost_linh_thach": 2800,
-        "cost_stamina": 35,
-        "min_realm": 2,
-        "base_rate": 50,
+        "code": "tru_tien_kiem", "name": "Tru Tiên Cổ Kiếm", "category": "Pháp Bảo",
+        "rarity": "Tiên Phẩm", "cost_linh_thach": 2800, "cost_stamina": 35, "min_realm": 2, "base_rate": 50,
         "desc": "Rèn thần binh Tru Tiên Cổ Kiếm (+450 Công, +150 Thủ, +1.000 HP). Yêu cầu: Kim Đan+.",
     },
 ]
@@ -73,7 +80,7 @@ def list_forge_recipes(player: Player) -> list[dict]:
 def forge_artifact(db: Session, player: Player, recipe_code: str) -> dict:
     recipe = next((r for r in FORGE_RECIPES if r["code"] == recipe_code), None)
     if not recipe or recipe_code not in ITEMS:
-        return {"error": "Bản vẽ Pháp Bảo không tồn tại."}
+        return {"error": "Bản vẽ không tồn tại."}
 
     if player.realm_index < recipe["min_realm"]:
         req_name = REALMS[recipe["min_realm"]]["name"]
@@ -94,7 +101,6 @@ def forge_artifact(db: Session, player: Player, recipe_code: str) -> dict:
 
     if random.randint(1, 100) <= final_rate:
         add_item_to_inventory(db, player, recipe_code, 1)
-        # 20% xuất Cực Phẩm khí linh -> thưởng thêm chút chỉ số cộng hưởng cho chủ nhân!
         bonus_note = ""
         if random.random() < 0.20:
             extra_atk = max(3, (player.realm_index + 1) * 4)
@@ -107,7 +113,6 @@ def forge_artifact(db: Session, player: Player, recipe_code: str) -> dict:
         db.refresh(player)
         return {"success": True, "message": msg}
 
-    # Thất bại thu hồi 30% linh thạch từ phôi quặng
     refund = int(recipe["cost_linh_thach"] * 0.3)
     player.linh_thach += refund
     msg = f"💥 Phôi quặng rạn nứt! Rèn [{recipe['name']}] thất bại (tỉ lệ {final_rate}%), thu hồi được {refund:,} Linh Thạch."

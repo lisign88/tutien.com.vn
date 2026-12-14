@@ -55,6 +55,7 @@
     const inv = player.inventory || [];
     const equippedPhapBao = inv.find((i) => i.item_type === "phap_bao" && i.is_equipped);
     const equippedCongPhap = inv.find((i) => i.item_type === "cong_phap" && i.is_equipped);
+    const equippedFurnace = inv.find((i) => i.item_type === "lo_luyen" && i.is_equipped);
 
     const elemHtml = (player.elements || [])
       .map((e) => `<span class="elem-pill" style="color:${e.color}">${e.name}</span>`)
@@ -74,6 +75,7 @@
           <div class="cn-row"><span>Tư Chất</span><strong style="color:${player.aptitude_color}">${player.aptitude_name}</strong></div>
           <div class="cn-row"><span>Nguyên Tố</span><div class="elem-pills">${elemHtml}</div></div>
           <div class="cn-row"><span>Tốc Độ Tu Luyện</span><strong style="color:var(--jade)">x${player.cultivation_multiplier}</strong></div>
+          <div class="cn-row"><span>Nghề Luyện Đan</span><strong class="text-gold">🔥 ${player.alchemy_title || "Phụ Trợ · 1 Tinh"}</strong></div>
         </div>
 
         <div class="cn-box">
@@ -101,6 +103,7 @@
         <div class="cn-equip-grid">
           ${renderEquipSlot("Pháp Bảo", "⚔️", equippedPhapBao)}
           ${renderEquipSlot("Công Pháp", "📖", equippedCongPhap)}
+          ${renderEquipSlot("Lò Luyện Đan", "🔥", equippedFurnace)}
         </div>
       </div>
     `;

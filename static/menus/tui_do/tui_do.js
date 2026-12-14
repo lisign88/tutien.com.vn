@@ -1,4 +1,4 @@
-// Cành Frontend: Menu Túi Càn Khôn
+// Cành Frontend: Menu Túi Càn Khôn (Hỗ trợ Đan Dược theo Phẩm Chất, Lò Luyện, Pháp Bảo, Công Pháp, Dược Liệu)
 (() => {
   let mountEl = null;
 
@@ -34,25 +34,28 @@
     mountEl = container;
     const inv = player?.inventory || [];
     container.innerHTML = `
-      <h3>Túi Càn Khôn</h3>
-      <p class="muted">Đan Dược dùng trực tiếp; Pháp Bảo và Công Pháp có thể Trang Bị để tăng sức mạnh vĩnh viễn.</p>
+      <h3>🎒 Túi Càn Khôn</h3>
+      <p class="muted">Đan Dược phục dụng trực tiếp; Pháp Bảo, Công Pháp và Lò Luyện Đan chọn Trang Bị; Dược Liệu dùng trong Đan Phòng.</p>
       ${
         inv.length === 0
           ? `<div class="tui-do-empty">Túi Càn Khôn đang trống. Hãy ghé Vạn Bảo Các hoặc đánh Yêu Thú tại Bí Cảnh.</div>`
           : `<div class="card-grid">
               ${inv
                 .map((item) => {
-                  const isDan = item.item_type === "dan_duoc";
-                  const btn = isDan
-                    ? `<button class="btn btn-jade btn-sm td-use" data-id="${item.id}">Phục Dụng</button>`
-                    : `<button class="btn ${item.is_equipped ? "btn-ghost" : "btn-gold"} btn-sm td-equip" data-id="${item.id}">${
-                        item.is_equipped ? "Đang Đeo (Gỡ)" : "Trang Bị"
-                      }</button>`;
+                  let btn = `<span class="badge badge-muted">🌿 Nguyên Liệu</span>`;
+                  if (item.item_type === "dan_duoc") {
+                    btn = `<button class="btn btn-jade btn-sm td-use" data-id="${item.id}">Phục Dụng</button>`;
+                  } else if (["phap_bao", "cong_phap", "lo_luyen"].includes(item.item_type)) {
+                    btn = `<button class="btn ${item.is_equipped ? "btn-ghost" : "btn-gold"} btn-sm td-equip" data-id="${item.id}">${
+                      item.is_equipped ? "Đang Đeo (Gỡ)" : "Trang Bị"
+                    }</button>`;
+                  }
+                  const titleStyle = item.quality_color ? `style="color:${item.quality_color}"` : "";
                   return `
                   <div class="item-card ${item.is_equipped ? "equipped" : ""}">
                     <div>
                       <div class="item-top">
-                        <span class="item-title">${item.item_name}</span>
+                        <span class="item-title" ${titleStyle}>${item.item_name}</span>
                         <span class="rarity">${item.rarity}</span>
                       </div>
                       <p class="item-desc">${item.desc}</p>

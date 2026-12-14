@@ -56,6 +56,11 @@ class Player(Base):
     wins: Mapped[int] = mapped_column(Integer, default=0)
     losses: Mapped[int] = mapped_column(Integer, default=0)
 
+    # Nghề Luyện Đan (7 cấp: 0..6, mỗi cấp 9 tinh: 1..9, độ thuần thục lưu JSON)
+    alchemy_rank: Mapped[int] = mapped_column(Integer, default=0)
+    alchemy_star: Mapped[int] = mapped_column(Integer, default=1)
+    alchemy_mastery: Mapped[str] = mapped_column(Text, default="{}")
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 
@@ -78,6 +83,10 @@ class InventoryItem(Base):
     rarity: Mapped[str] = mapped_column(String(30), default="Phàm Phẩm")
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     is_equipped: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Phẩm chất riêng cho Đan Dược (ha, trung, thuong, cuc, thien, tien), tạp chất (%), và Lôi Kiếp
+    quality_code: Mapped[str] = mapped_column(String(20), default="")
+    impurity: Mapped[int] = mapped_column(Integer, default=0)
+    thunder_forged: Mapped[bool] = mapped_column(Boolean, default=False)
 
     player: Mapped["Player"] = relationship("Player", back_populates="inventory")
 

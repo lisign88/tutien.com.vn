@@ -7,8 +7,10 @@ from backend.core.world_data import (
     APTITUDES,
     ELEMENTS_INFO,
     ITEMS,
+    PILL_QUALITIES,
     REALMS,
     SECTS,
+    get_alchemy_title,
     get_allowed_max_stage,
     get_realm_display,
     get_stage_label,
@@ -19,24 +21,49 @@ def add_log(db: Session, player: Player, category: str, message: str) -> None:
     db.add(CultivationLog(player_id=player.id, category=category, message=message))
 
 
-def add_item_to_inventory(db: Session, player: Player, item_code: str, qty: int = 1) -> InventoryItem:
+def add_item_to_inventory(
+    db: Session,
+    player: Player,
+    item_code: str,
+    qty: int = 1,
+    quality_code: str = "",
+    impurity: int = 0,
+    thunder_forged: bool = False,
+) -> InventoryItem:
     meta = ITEMS[item_code]
     existing = (
         db.query(InventoryItem)
-        .filter(InventoryItem.player_id == player.id, InventoryItem.item_code == item_code)
+        .filter(
+            InventoryItem.player_id == player.id,
+            InventoryItem.item_code == item_code,
+            InventoryItem.quality_code == quality_code,
+            InventoryItem.thunder_forged == thunder_forged,
+        )
         .first()
     )
     if existing:
         existing.quantity += qty
         return existing
+
+    display_name = meta["name"]
+    rarity = meta["rarity"]
+    if quality_code and quality_code in PILL_QUALITIES:
+        q = PILL_QUALITIES[quality_code]
+        thunder_tag = " [Lôi Kiếp]" if thunder_forged else ""
+        display_name = f"{meta['name']} ({q['name']}{thunder_tag})"
+        rarity = f"{q['name']} · Tạp chất {impurity}%"
+
     new_item = InventoryItem(
         player_id=player.id,
         item_code=item_code,
-        item_name=meta["name"],
+        item_name=display_name,
         item_type=meta["type"],
-        rarity=meta["rarity"],
+        rarity=rarity,
         quantity=qty,
         is_equipped=False,
+        quality_code=quality_code,
+        impurity=impurity,
+        thunder_forged=thunder_forged,
     )
     db.add(new_item)
     return new_item
@@ -117,6 +144,7 @@ def serialize_player(player: Player) -> dict:
     inventory_data = []
     for inv in sorted(player.inventory, key=lambda x: (x.item_type, x.id)):
         meta = ITEMS.get(inv.item_code, {})
+        q_info = PILL_QUALITIES.get(inv.quality_code or "", None)
         inventory_data.append(
             {
                 "id": inv.id,
@@ -126,11 +154,17 @@ def serialize_player(player: Player) -> dict:
                 "rarity": inv.rarity,
                 "quantity": inv.quantity,
                 "is_equipped": inv.is_equipped,
+                "quality_code": inv.quality_code or "",
+                "quality_color": q_info["color"] if q_info else "",
+                "impurity": inv.impurity or 0,
+                "thunder_forged": bool(inv.thunder_forged),
                 "desc": meta.get("desc", ""),
             }
         )
 
     realm_seal = REALMS[player.realm_index]["seal"] if not is_max_realm else "道"
+    alchemy_rank = player.alchemy_rank or 0
+    alchemy_star = max(1, player.alchemy_star or 1)
 
     return {
         "id": player.id,
@@ -170,5 +204,8 @@ def serialize_player(player: Player) -> dict:
         "breakthrough_bonus": player.breakthrough_bonus,
         "wins": player.wins,
         "losses": player.losses,
+        "alchemy_rank": alchemy_rank,
+        "alchemy_star": alchemy_star,
+        "alchemy_title": get_alchemy_title(alchemy_rank, alchemy_star),
         "inventory": inventory_data,
     }

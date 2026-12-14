@@ -300,7 +300,38 @@ def calc_max_tu_vi(realm_index: int, realm_stage: int) -> int:
 
 
 # ==============================================================================
-# 4. TÔNG MÔN, VẠN BẢO CÁC, BÍ CẢNH
+# 4. HỆ THỐNG LUYỆN ĐAN (7 CẤP x 9 TINH, 6 PHẨM CHẤT ĐAN, DƯỢC LIỆU, LÒ LUYỆN)
+# ==============================================================================
+ALCHEMY_RANKS = [
+    {"rank": 0, "name": "Phụ Trợ", "title": "Luyện Đan Phụ Trợ", "min_realm": 0},
+    {"rank": 1, "name": "Học Đồ", "title": "Luyện Đan Học Đồ", "min_realm": 0},
+    {"rank": 2, "name": "Đại Sư", "title": "Luyện Đan Đại Sư", "min_realm": 2},
+    {"rank": 3, "name": "Tông Sư", "title": "Luyện Đan Tông Sư", "min_realm": 3},
+    {"rank": 4, "name": "Đan Vương", "title": "Đan Vương", "min_realm": 5},
+    {"rank": 5, "name": "Đan Thánh", "title": "Đan Thánh", "min_realm": 7},
+    {"rank": 6, "name": "Đan Đế", "title": "Đan Đế", "min_realm": 9},
+]
+
+PILL_QUALITY_ORDER = ["ha", "trung", "thuong", "cuc", "thien", "tien"]
+
+PILL_QUALITIES = {
+    "ha": {"code": "ha", "name": "Hạ Phẩm", "color": "#94a3b8", "mult": 0.70, "impurity_min": 40, "impurity_max": 55},
+    "trung": {"code": "trung", "name": "Trung Phẩm", "color": "#60a5fa", "mult": 1.00, "impurity_min": 24, "impurity_max": 36},
+    "thuong": {"code": "thuong", "name": "Thượng Phẩm", "color": "#38d9a9", "mult": 1.35, "impurity_min": 12, "impurity_max": 20},
+    "cuc": {"code": "cuc", "name": "Cực Phẩm", "color": "#c084fc", "mult": 1.75, "impurity_min": 5, "impurity_max": 10},
+    "thien": {"code": "thien", "name": "Thiên Phẩm", "color": "#f59e0b", "mult": 2.30, "impurity_min": 1, "impurity_max": 3},
+    "tien": {"code": "tien", "name": "Tiên Phẩm", "color": "#f472b6", "mult": 3.20, "impurity_min": 0, "impurity_max": 0},
+}
+
+
+def get_alchemy_title(rank: int, star: int) -> str:
+    idx = min(max(0, rank), len(ALCHEMY_RANKS) - 1)
+    st = min(max(1, star), 9)
+    return f"{ALCHEMY_RANKS[idx]['name']} · {st} Tinh"
+
+
+# ==============================================================================
+# 5. TÔNG MÔN, VẠN BẢO CÁC (ĐAN DƯỢC, DƯỢC LIỆU, LÒ LUYỆN, PHÁP BẢO, CÔNG PHÁP), BÍ CẢNH
 # ==============================================================================
 SECTS = {
     "tan_tu": {
@@ -333,7 +364,7 @@ SECTS = {
     "dan_dinh": {
         "code": "dan_dinh",
         "name": "Đan Đỉnh Cốc",
-        "description": "Tinh thông luyện đan dưỡng sinh. +20% Tu Luyện, +20% Phòng Thủ.",
+        "description": "Tinh thông luyện đan dưỡng sinh. +20% Tu Luyện, +20% Phòng Thủ, +10% tỉ lệ Luyện Đan.",
         "tu_vi_pct": 20,
         "atk_pct": 0,
         "def_pct": 20,
@@ -360,128 +391,135 @@ SECTS = {
 }
 
 ITEMS = {
-    "tu_khi_dan": {
-        "code": "tu_khi_dan",
-        "name": "Tụ Khí Đan",
-        "type": "dan_duoc",
-        "rarity": "Phàm Phẩm",
-        "price": 30,
-        "desc": "Tăng ngay +100 Tu Vi.",
-        "tu_vi": 100,
+    # ================= ĐAN DƯỢC CHUYÊN BIỆT THEO CẢNH GIỚI =================
+    "luyen_the_tan": {
+        "code": "luyen_the_tan", "name": "Luyện Thể Tán", "type": "dan_duoc", "rarity": "Bậc 1 · Phụ Trợ",
+        "price": 28, "desc": "Đan chuyên biệt Luyện Thể: +120 Tu Vi, rèn gân cốt.", "tu_vi": 120,
     },
     "hoi_xuan_dan": {
-        "code": "hoi_xuan_dan",
-        "name": "Hồi Xuân Đan",
-        "type": "dan_duoc",
-        "rarity": "Phàm Phẩm",
-        "price": 25,
-        "desc": "Hồi đầy 100% Sinh Lực và +50 Thể Lực.",
-        "heal_full": True,
-        "stamina": 50,
+        "code": "hoi_xuan_dan", "name": "Hồi Xuân Đan", "type": "dan_duoc", "rarity": "Bậc 1 · Phụ Trợ",
+        "price": 25, "desc": "Hồi đầy 100% Sinh Lực và +50 Thể Lực.", "heal_full": True, "stamina": 50,
+    },
+    "tu_khi_dan": {
+        "code": "tu_khi_dan", "name": "Tụ Khí Đan", "type": "dan_duoc", "rarity": "Bậc 2 · Học Đồ",
+        "price": 65, "desc": "Đan tụ linh khí: +300 Tu Vi.", "tu_vi": 300,
     },
     "truc_co_dan": {
-        "code": "truc_co_dan",
-        "name": "Trúc Cơ Đan",
-        "type": "dan_duoc",
-        "rarity": "Linh Phẩm",
-        "price": 140,
-        "desc": "Tăng +400 Tu Vi và +15% tỉ lệ Đột Phá lần kế tiếp.",
-        "tu_vi": 400,
-        "breakthrough_bonus": 15,
+        "code": "truc_co_dan", "name": "Trúc Cơ Đan", "type": "dan_duoc", "rarity": "Bậc 2 · Học Đồ",
+        "price": 160, "desc": "Đan chuyên biệt Trúc Cơ: +650 Tu Vi và +15% tỉ lệ Đột Phá.", "tu_vi": 650, "breakthrough_bonus": 15,
     },
     "kim_nguyen_dan": {
-        "code": "kim_nguyen_dan",
-        "name": "Kim Nguyên Đan",
-        "type": "dan_duoc",
-        "rarity": "Bảo Phẩm",
-        "price": 520,
-        "desc": "Tăng +2.000 Tu Vi và +20% tỉ lệ Đột Phá.",
-        "tu_vi": 2000,
-        "breakthrough_bonus": 20,
+        "code": "kim_nguyen_dan", "name": "Kim Nguyên Đan", "type": "dan_duoc", "rarity": "Bậc 3 · Đại Sư",
+        "price": 540, "desc": "Đan chuyên biệt Kim Đan: +2.200 Tu Vi và +20% Đột Phá.", "tu_vi": 2200, "breakthrough_bonus": 20,
+    },
+    "huyet_khi_dan": {
+        "code": "huyet_khi_dan", "name": "Huyết Khí Đại Đan", "type": "dan_duoc", "rarity": "Bậc 3 · Đại Sư",
+        "price": 620, "desc": "Tăng vĩnh viễn +22 Công Kích, +120 Sinh Lực tối đa và hồi đầy HP.", "perm_atk": 22, "perm_hp": 120, "heal_full": True,
+    },
+    "nguyen_anh_dan": {
+        "code": "nguyen_anh_dan", "name": "Nguyên Anh Tạo Hóa Đan", "type": "dan_duoc", "rarity": "Bậc 4 · Tông Sư",
+        "price": 1650, "desc": "Đan chuyên biệt Nguyên Anh: +8.000 Tu Vi và +22% Đột Phá.", "tu_vi": 8000, "breakthrough_bonus": 22,
+    },
+    "hoa_than_linh_dan": {
+        "code": "hoa_than_linh_dan", "name": "Hóa Thần Linh Đan", "type": "dan_duoc", "rarity": "Bậc 4 · Tông Sư",
+        "price": 3200, "desc": "Đan chuyên biệt Hóa Thần: +20.000 Tu Vi và +25% Đột Phá.", "tu_vi": 20000, "breakthrough_bonus": 25,
+    },
+    "luyen_hu_dan": {
+        "code": "luyen_hu_dan", "name": "Luyện Hư Phá Cảnh Đan", "type": "dan_duoc", "rarity": "Bậc 5 · Đan Vương",
+        "price": 7500, "desc": "Đan chuyên biệt Luyện Hư: +55.000 Tu Vi và +28% Đột Phá.", "tu_vi": 55000, "breakthrough_bonus": 28,
+    },
+    "hop_the_than_dan": {
+        "code": "hop_the_than_dan", "name": "Hợp Thể Thần Đan", "type": "dan_duoc", "rarity": "Bậc 5 · Đan Vương",
+        "price": 16000, "desc": "Đan chuyên biệt Hợp Thể: +140.000 Tu Vi và +30% Đột Phá.", "tu_vi": 140000, "breakthrough_bonus": 30,
+    },
+    "dai_thua_tien_dan": {
+        "code": "dai_thua_tien_dan", "name": "Đại Thừa Tiên Đan", "type": "dan_duoc", "rarity": "Bậc 6 · Đan Thánh",
+        "price": 38000, "desc": "Đan chuyên biệt Đại Thừa: +380.000 Tu Vi và +32% Đột Phá.", "tu_vi": 380000, "breakthrough_bonus": 32,
     },
     "do_kiep_dan": {
-        "code": "do_kiep_dan",
-        "name": "Độ Kiếp Thần Đan",
-        "type": "dan_duoc",
-        "rarity": "Tiên Phẩm",
-        "price": 2200,
-        "desc": "Tăng +15.000 Tu Vi và +35% tỉ lệ Đột Phá.",
-        "tu_vi": 15000,
-        "breakthrough_bonus": 35,
+        "code": "do_kiep_dan", "name": "Độ Kiếp Thần Đan", "type": "dan_duoc", "rarity": "Bậc 6 · Đan Thánh",
+        "price": 85000, "desc": "Đan chuyên biệt Độ Kiếp: +900.000 Tu Vi và +38% vượt Thiên Kiếp.", "tu_vi": 900000, "breakthrough_bonus": 38,
     },
+    "cuu_chuyen_tien_dan": {
+        "code": "cuu_chuyen_tien_dan", "name": "Cửu Chuyển Kim Tiên Đan", "type": "dan_duoc", "rarity": "Bậc 7 · Đan Đế",
+        "price": 220000, "desc": "Tiên đan thượng giới: +2.500.000 Tu Vi và +45% Đột Phá.", "tu_vi": 2500000, "breakthrough_bonus": 45,
+    },
+    "hon_don_dao_dan": {
+        "code": "hon_don_dao_dan", "name": "Hỗn Độn Đạo Đan", "type": "dan_duoc", "rarity": "Bậc 7 · Đan Đế",
+        "price": 650000, "desc": "Thần đan chí tôn: +8.000.000 Tu Vi và +55% Đột Phá.", "tu_vi": 8000000, "breakthrough_bonus": 55,
+    },
+
+    # ================= NGUYÊN VẬT LIỆU (DƯỢC LIỆU 7 BẬC) =================
+    "linh_thao": {"code": "linh_thao", "name": "Thanh Linh Thảo", "type": "nguyen_lieu", "rarity": "Dược Bậc 1", "price": 8, "desc": "Dược liệu bậc 1 dùng luyện Luyện Thể Tán, Hồi Xuân Đan."},
+    "huyet_sam": {"code": "huyet_sam", "name": "Huyết Sâm Rừng", "type": "nguyen_lieu", "rarity": "Dược Bậc 1", "price": 10, "desc": "Dược liệu bậc 1 bổ khí huyết, luyện Hồi Xuân & Tụ Khí Đan."},
+    "tu_linh_hoa": {"code": "tu_linh_hoa", "name": "Tụ Linh Hoa", "type": "nguyen_lieu", "rarity": "Dược Bậc 2", "price": 22, "desc": "Dược liệu bậc 2 dùng luyện Tụ Khí Đan & Trúc Cơ Đan."},
+    "ngoc_tuy_chi": {"code": "ngoc_tuy_chi", "name": "Ngọc Tủy Chi", "type": "nguyen_lieu", "rarity": "Dược Bậc 2", "price": 35, "desc": "Linh chi bậc 2 kết tinh linh khí, nguyên liệu chính Trúc Cơ Đan."},
+    "hoa_duong_qua": {"code": "hoa_duong_qua", "name": "Hỏa Dương Quả", "type": "nguyen_lieu", "rarity": "Dược Bậc 3", "price": 95, "desc": "Linh quả bậc 3 dùng luyện Kim Nguyên Đan & Huyết Khí Đại Đan."},
+    "kim_linh_can": {"code": "kim_linh_can", "name": "Kim Linh Căn Thảo", "type": "nguyen_lieu", "rarity": "Dược Bậc 3", "price": 120, "desc": "Dược liệu bậc 3 chứa kim tinh thuần túy, luyện đan Đại Sư."},
+    "u_minh_lien": {"code": "u_minh_lien", "name": "U Minh Thánh Liên", "type": "nguyen_lieu", "rarity": "Dược Bậc 4", "price": 320, "desc": "Thánh liên bậc 4 dùng luyện Nguyên Anh & Hóa Thần Đan."},
+    "thien_tinh_thao": {"code": "thien_tinh_thao", "name": "Thiên Tinh Thảo", "type": "nguyen_lieu", "rarity": "Dược Bậc 4", "price": 460, "desc": "Tinh thảo bậc 4 hấp thu tinh quang, nguyên liệu Tông Sư."},
+    "long_huyet_hoa": {"code": "long_huyet_hoa", "name": "Long Huyết Yêu Hoa", "type": "nguyen_lieu", "rarity": "Dược Bậc 5", "price": 1400, "desc": "Linh hoa bậc 5 nhiễm long huyết, nguyên liệu Đan Vương."},
+    "thai_at_moc": {"code": "thai_at_moc", "name": "Thái Ất Linh Mộc", "type": "nguyen_lieu", "rarity": "Dược Bậc 5", "price": 2200, "desc": "Thần mộc bậc 5 dùng luyện Luyện Hư & Hợp Thể Thần Đan."},
+    "phuong_hoang_chi": {"code": "phuong_hoang_chi", "name": "Phượng Hoàng Thần Chi", "type": "nguyen_lieu", "rarity": "Dược Bậc 6", "price": 6800, "desc": "Thần dược bậc 6 dùng luyện Đại Thừa & Độ Kiếp Thần Đan."},
+    "loi_van_qua": {"code": "loi_van_qua", "name": "Lôi Vân Đạo Quả", "type": "nguyen_lieu", "rarity": "Dược Bậc 6", "price": 11000, "desc": "Đạo quả bậc 6 sinh ra giữa thiên lôi, nguyên liệu Đan Thánh."},
+    "hon_don_lien": {"code": "hon_don_lien", "name": "Hỗn Độn Thanh Liên", "type": "nguyen_lieu", "rarity": "Dược Bậc 7", "price": 38000, "desc": "Tiên dược bậc 7 truyền thuyết, nguyên liệu Đan Đế."},
+    "tien_tuy_tinh": {"code": "tien_tuy_tinh", "name": "Tiên Tủy Tinh Hoa", "type": "nguyen_lieu", "rarity": "Dược Bậc 7", "price": 65000, "desc": "Tinh hoa tiên giới bậc 7 dùng luyện Hỗn Độn Đạo Đan."},
+
+    # ================= LÒ LUYỆN ĐAN (MUA HOẶC TỰ RÈN Ở LUYỆN KHÍ) =================
+    "lo_dat_nung": {
+        "code": "lo_dat_nung", "name": "Thổ Nê Đan Lô", "type": "lo_luyen", "rarity": "Phàm Phẩm",
+        "price": 40, "furnace_tier": 1, "rate_bonus": 6, "quality_bonus": 0, "thunder_resist": 0,
+        "desc": "Lò luyện đan cơ bản (+6% thành đan). Bắt buộc trang bị lò để luyện đan!",
+    },
+    "lo_thanh_dong": {
+        "code": "lo_thanh_dong", "name": "Thanh Đồng Đan Lô", "type": "lo_luyen", "rarity": "Linh Phẩm",
+        "price": 220, "furnace_tier": 2, "rate_bonus": 14, "quality_bonus": 12, "thunder_resist": 10,
+        "desc": "Đan lô thanh đồng khắc trận văn (+14% thành đan, +12% phẩm chất cao, +10% kháng Đan Lôi).",
+    },
+    "lo_huyen_hoa": {
+        "code": "lo_huyen_hoa", "name": "Huyền Hỏa Đan Đỉnh", "type": "lo_luyen", "rarity": "Bảo Phẩm",
+        "price": 1200, "furnace_tier": 3, "rate_bonus": 22, "quality_bonus": 25, "thunder_resist": 22,
+        "desc": "Bảo đỉnh tụ huyền hỏa (+22% thành đan, +25% phẩm chất cao, +22% kháng Đan Lôi).",
+    },
+    "lo_bat_quai": {
+        "code": "lo_bat_quai", "name": "Bát Quái Tử Kim Lô", "type": "lo_luyen", "rarity": "Tiên Phẩm",
+        "price": 6500, "furnace_tier": 4, "rate_bonus": 30, "quality_bonus": 40, "thunder_resist": 38,
+        "desc": "Tiên lô bát quái (+30% thành đan, +40% phẩm chất cao, +38% kháng Đan Lôi).",
+    },
+    "lo_hon_don": {
+        "code": "lo_hon_don", "name": "Hỗn Độn Càn Khôn Đỉnh", "type": "lo_luyen", "rarity": "Thần Phẩm",
+        "price": 32000, "furnace_tier": 5, "rate_bonus": 40, "quality_bonus": 60, "thunder_resist": 58,
+        "desc": "Thần đỉnh thượng cổ (+40% thành đan, +60% phẩm chất cao, +58% kháng Đan Lôi).",
+    },
+
+    # ================= PHÁP BẢO & CÔNG PHÁP =================
     "thanh_phong_kiem": {
-        "code": "thanh_phong_kiem",
-        "name": "Thanh Phong Kiếm",
-        "type": "phap_bao",
-        "rarity": "Phàm Phẩm",
-        "price": 80,
-        "desc": "Pháp bảo sơ cấp. +20 Công Kích.",
-        "atk": 20,
-        "defense": 0,
-        "hp": 0,
+        "code": "thanh_phong_kiem", "name": "Thanh Phong Kiếm", "type": "phap_bao", "rarity": "Phàm Phẩm",
+        "price": 80, "desc": "Pháp bảo sơ cấp. +20 Công Kích.", "atk": 20, "defense": 0, "hp": 0,
     },
     "huyen_thiet_giap": {
-        "code": "huyen_thiet_giap",
-        "name": "Huyền Thiết Hộ Giáp",
-        "type": "phap_bao",
-        "rarity": "Linh Phẩm",
-        "price": 180,
-        "desc": "Giáp rèn từ huyền thiết. +18 Phòng Thủ, +120 Sinh Lực.",
-        "atk": 0,
-        "defense": 18,
-        "hp": 120,
+        "code": "huyen_thiet_giap", "name": "Huyền Thiết Hộ Giáp", "type": "phap_bao", "rarity": "Linh Phẩm",
+        "price": 180, "desc": "Giáp rèn từ huyền thiết. +18 Phòng Thủ, +120 Sinh Lực.", "atk": 0, "defense": 18, "hp": 120,
     },
     "tu_quang_kiem": {
-        "code": "tu_quang_kiem",
-        "name": "Tử Quang Phi Kiếm",
-        "type": "phap_bao",
-        "rarity": "Bảo Phẩm",
-        "price": 720,
-        "desc": "Phi kiếm thượng phẩm. +95 Công Kích, +25 Phòng Thủ, +180 Sinh Lực.",
-        "atk": 95,
-        "defense": 25,
-        "hp": 180,
+        "code": "tu_quang_kiem", "name": "Tử Quang Phi Kiếm", "type": "phap_bao", "rarity": "Bảo Phẩm",
+        "price": 720, "desc": "Phi kiếm thượng phẩm. +95 Công Kích, +25 Phòng Thủ, +180 Sinh Lực.", "atk": 95, "defense": 25, "hp": 180,
     },
     "tru_tien_kiem": {
-        "code": "tru_tien_kiem",
-        "name": "Tru Tiên Cổ Kiếm",
-        "type": "phap_bao",
-        "rarity": "Tiên Phẩm",
-        "price": 4500,
-        "desc": "Thượng cổ thần binh. +450 Công Kích, +150 Phòng Thủ, +1.000 Sinh Lực.",
-        "atk": 450,
-        "defense": 150,
-        "hp": 1000,
+        "code": "tru_tien_kiem", "name": "Tru Tiên Cổ Kiếm", "type": "phap_bao", "rarity": "Tiên Phẩm",
+        "price": 4500, "desc": "Thượng cổ thần binh. +450 Công Kích, +150 Phòng Thủ, +1.000 Sinh Lực.", "atk": 450, "defense": 150, "hp": 1000,
     },
     "dan_dien_quyet": {
-        "code": "dan_dien_quyet",
-        "name": "Dẫn Khí Nhập Thể Quyết",
-        "type": "cong_phap",
-        "rarity": "Phàm Phẩm",
-        "price": 95,
-        "desc": "Công pháp cơ bản. +30% tốc độ Tu Luyện.",
-        "tu_vi_pct": 30,
+        "code": "dan_dien_quyet", "name": "Dẫn Khí Nhập Thể Quyết", "type": "cong_phap", "rarity": "Phàm Phẩm",
+        "price": 95, "desc": "Công pháp cơ bản. +30% tốc độ Tu Luyện.", "tu_vi_pct": 30,
     },
     "thai_thanh_tam_phap": {
-        "code": "thai_thanh_tam_phap",
-        "name": "Thái Thanh Tâm Pháp",
-        "type": "cong_phap",
-        "rarity": "Bảo Phẩm",
-        "price": 850,
-        "desc": "Tâm pháp thượng thừa. +75% tốc độ Tu Luyện, +40 Công Kích.",
-        "tu_vi_pct": 75,
-        "atk": 40,
+        "code": "thai_thanh_tam_phap", "name": "Thái Thanh Tâm Pháp", "type": "cong_phap", "rarity": "Bảo Phẩm",
+        "price": 850, "desc": "Tâm pháp thượng thừa. +75% tốc độ Tu Luyện, +40 Công Kích.", "tu_vi_pct": 75, "atk": 40,
     },
     "hon_don_tien_kinh": {
-        "code": "hon_don_tien_kinh",
-        "name": "Hỗn Độn Tiên Kinh",
-        "type": "cong_phap",
-        "rarity": "Tiên Phẩm",
-        "price": 5000,
-        "desc": "Tiên kinh thất truyền. +180% tốc độ Tu Luyện, +220 Công Kích, +220 Phòng Thủ.",
-        "tu_vi_pct": 180,
-        "atk": 220,
-        "defense": 220,
+        "code": "hon_don_tien_kinh", "name": "Hỗn Độn Tiên Kinh", "type": "cong_phap", "rarity": "Tiên Phẩm",
+        "price": 5000, "desc": "Tiên kinh thất truyền. +180% tốc độ Tu Luyện, +220 Công Kích, +220 Phòng Thủ.", "tu_vi_pct": 180, "atk": 220, "defense": 220,
     },
 }
 
@@ -491,9 +529,10 @@ DUNGEONS = [
         "name": "Hắc Phong Lâm",
         "recommended_realm": 0,
         "stamina_cost": 15,
-        "desc": "Rừng rậm yêu thú sơ cấp, thích hợp cho tu sĩ Luyện Thể rèn luyện.",
+        "desc": "Rừng rậm yêu thú sơ cấp — hay rơi dược liệu Bậc 1 (Thanh Linh Thảo, Huyết Sâm Rừng).",
+        "herb_drops": ["linh_thao", "huyet_sam"],
         "monsters": [
-            {"name": "U Lang Yêu Thú", "hp": 85, "atk": 14, "defense": 4, "tu_vi": 50, "linh_thach": 24, "drop": "tu_khi_dan"},
+            {"name": "U Lang Yêu Thú", "hp": 85, "atk": 14, "defense": 4, "tu_vi": 50, "linh_thach": 24, "drop": "luyen_the_tan"},
             {"name": "Hắc Hùng Tinh", "hp": 140, "atk": 21, "defense": 8, "tu_vi": 75, "linh_thach": 38, "drop": "hoi_xuan_dan"},
         ],
     },
@@ -502,7 +541,8 @@ DUNGEONS = [
         "name": "U Minh Cốc",
         "recommended_realm": 1,
         "stamina_cost": 20,
-        "desc": "Thung lũng âm khí dày đặc (Khuyên dùng: Trúc Cơ).",
+        "desc": "Thung lũng âm khí dày đặc — hay rơi dược liệu Bậc 2 (Tụ Linh Hoa, Ngọc Tủy Chi).",
+        "herb_drops": ["tu_linh_hoa", "ngoc_tuy_chi"],
         "monsters": [
             {"name": "Bạch Cốt Âm Hồn", "hp": 320, "atk": 48, "defense": 18, "tu_vi": 190, "linh_thach": 85, "drop": "truc_co_dan"},
             {"name": "Huyết Bức Vương", "hp": 440, "atk": 62, "defense": 26, "tu_vi": 260, "linh_thach": 120, "drop": "huyen_thiet_giap"},
@@ -513,7 +553,8 @@ DUNGEONS = [
         "name": "Hỏa Diễm Sơn",
         "recommended_realm": 2,
         "stamina_cost": 25,
-        "desc": "Núi lửa địa tâm ẩn chứa hỏa linh tinh túy (Khuyên dùng: Kim Đan).",
+        "desc": "Núi lửa địa tâm — hay rơi dược liệu Bậc 3 (Hỏa Dương Quả, Kim Linh Căn Thảo).",
+        "herb_drops": ["hoa_duong_qua", "kim_linh_can"],
         "monsters": [
             {"name": "Xích Hỏa Linh Thú", "hp": 900, "atk": 115, "defense": 48, "tu_vi": 620, "linh_thach": 260, "drop": "kim_nguyen_dan"},
             {"name": "Địa Tâm Viêm Ma", "hp": 1250, "atk": 150, "defense": 65, "tu_vi": 880, "linh_thach": 360, "drop": "tu_quang_kiem"},
@@ -524,21 +565,35 @@ DUNGEONS = [
         "name": "Cổ Tiên Phế Tích",
         "recommended_realm": 3,
         "stamina_cost": 30,
-        "desc": "Di tích thượng cổ tràn ngập cơ duyên lẫn sát cơ (Khuyên dùng: Nguyên Anh+).",
+        "desc": "Di tích thượng cổ — hay rơi dược liệu Bậc 4 (U Minh Thánh Liên, Thiên Tinh Thảo).",
+        "herb_drops": ["u_minh_lien", "thien_tinh_thao"],
         "monsters": [
-            {"name": "Khôi Lỗi Cổ Đại", "hp": 2600, "atk": 290, "defense": 130, "tu_vi": 2200, "linh_thach": 850, "drop": "do_kiep_dan"},
+            {"name": "Khôi Lỗi Cổ Đại", "hp": 2600, "atk": 290, "defense": 130, "tu_vi": 2200, "linh_thach": 850, "drop": "nguyen_anh_dan"},
             {"name": "Hư Không Kiếm Hồn", "hp": 3800, "atk": 390, "defense": 180, "tu_vi": 3400, "linh_thach": 1250, "drop": "tru_tien_kiem"},
         ],
     },
     {
         "code": "cuu_thien_loi_vuc",
         "name": "Cửu Thiên Lôi Vực",
-        "recommended_realm": 6,
+        "recommended_realm": 5,
         "stamina_cost": 35,
-        "desc": "Cấm địa lôi đình cổ xưa dành cho cường giả Hợp Thể trở lên.",
+        "desc": "Cấm địa lôi đình — hay rơi dược liệu Bậc 5 & 6 (Long Huyết Yêu Hoa, Thái Ất Linh Mộc, Lôi Vân Đạo Quả).",
+        "herb_drops": ["long_huyet_hoa", "thai_at_moc", "phuong_hoang_chi", "loi_van_qua"],
         "monsters": [
             {"name": "Thiên Lôi Thần Thú", "hp": 16000, "atk": 1600, "defense": 750, "tu_vi": 18000, "linh_thach": 4200, "drop": "do_kiep_dan"},
             {"name": "Lôi Đế Tàn Hồn", "hp": 24000, "atk": 2300, "defense": 1100, "tu_vi": 28000, "linh_thach": 6500, "drop": "hon_don_tien_kinh"},
+        ],
+    },
+    {
+        "code": "hon_don_tien_vuc",
+        "name": "Hỗn Độn Tiên Vực",
+        "recommended_realm": 9,
+        "stamina_cost": 40,
+        "desc": "Thượng giới tiên địa — nơi sinh trưởng dược liệu Bậc 7 (Hỗn Độn Thanh Liên, Tiên Tủy Tinh Hoa).",
+        "herb_drops": ["hon_don_lien", "tien_tuy_tinh"],
+        "monsters": [
+            {"name": "Hỗn Độn Thần Thú", "hp": 95000, "atk": 9200, "defense": 4500, "tu_vi": 180000, "linh_thach": 28000, "drop": "cuu_chuyen_tien_dan"},
+            {"name": "Cổ Tiên Thủ Vệ", "hp": 160000, "atk": 14500, "defense": 7200, "tu_vi": 320000, "linh_thach": 48000, "drop": "hon_don_dao_dan"},
         ],
     },
 ]

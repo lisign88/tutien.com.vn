@@ -1,10 +1,18 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v2.2.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.0.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v3.0.0 — Đại Hệ Thống Luyện Đan Đạo
+- **14 Đan Dược chuyên biệt** trải dài qua các cảnh giới (từ *Luyện Thể Tán* đến *Hỗn Độn Đạo Đan*).
+- **7 Cấp Luyện Đan × 9 Tinh:** *Phụ Trợ → Học Đồ → Đại Sư → Tông Sư → Đan Vương → Đan Thánh → Đan Đế* (mỗi cấp 1 → 9 Tinh).
+- **Luyện tập thuần thục & thăng cấp:** phải luyện đan bậc thấp đạt thuần thục ≥ 80% và tỉ lệ thành đan > 80% mới mở khóa luyện đan bậc trên; đạt thuần thục ≥ 90% + luyện thành công đan bậc trên 3 lần mới được thăng Đại Cấp Luyện Đan Sư.
+- **6 Phẩm Chất Đan (Hạ → Tiên) + Tạp Chất + Đan Lôi Kiếp:** đan phẩm chất càng cao càng ít tạp chất và dược lực càng mạnh (`0.7x` → `3.2x`); đan từ bậc Đại Sư trở lên đạt phẩm chất Cực/Thiên/Tiên sẽ giáng **Đan Lôi Kiếp** tôi luyện (+20% dược lực nếu vượt qua).
+- **14 Dược Liệu 7 bậc:** kiếm từ Vạn Bảo Các (có bộ lọc) hoặc đánh Yêu Thú ở 6 Bí Cảnh (65% tỉ lệ rơi).
+- **5 Lò Luyện Đan:** bắt buộc trang bị Lò để luyện đan; có thể mua ở Vạn Bảo Các hoặc tự rèn trong Luyện Khí, hiển thị tại menu `👤 Cá Nhân`.
 
 ### v2.2.0 — Menu Cá Nhân & Tối Ưu Động Phủ
 - **Thêm menu chính `👤 Cá Nhân`** (`static/menus/ca_nhan/`): xem đầy đủ hồ sơ tu sĩ, tư chất, nguyên tố, thông số chiến đấu, nền móng cực cảnh (Luyện Thể / Trúc Cơ / Kim Đan) và trang bị đang đeo (Pháp Bảo, Công Pháp) kèm nút gỡ nhanh.
