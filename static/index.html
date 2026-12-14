@@ -10,6 +10,7 @@
 
   <!-- Các cành CSS riêng từng Menu -->
   <link rel="stylesheet" href="/static/menus/auth/auth.css" />
+  <link rel="stylesheet" href="/static/menus/ca_nhan/ca_nhan.css" />
   <link rel="stylesheet" href="/static/menus/dong_phu/dong_phu.css" />
   <link rel="stylesheet" href="/static/menus/bi_canh/bi_canh.css" />
   <link rel="stylesheet" href="/static/menus/tui_do/tui_do.css" />
@@ -87,9 +88,9 @@
     <!-- Cột giữa: Thanh Menu & Vùng gắn từng cành Menu -->
     <section class="main-panel">
       <nav class="nav-tabs glass">
+        <button class="nav-btn" data-menu="ca_nhan" onclick="GameCore.switchMenu('ca_nhan')">👤 Cá Nhân</button>
         <button class="nav-btn active" data-menu="dong_phu" onclick="GameCore.switchMenu('dong_phu')">✨ Động Phủ</button>
         <button class="nav-btn" data-menu="bi_canh" onclick="GameCore.switchMenu('bi_canh')">⚔️ Bí Cảnh</button>
-        <button class="nav-btn" data-menu="tui_do" onclick="GameCore.switchMenu('tui_do')">🎒 Túi Càn Khôn</button>
         <button class="nav-btn" data-menu="van_bao_cac" onclick="GameCore.switchMenu('van_bao_cac')">🏮 Vạn Bảo Các</button>
         <button class="nav-btn" data-menu="tong_mon" onclick="GameCore.switchMenu('tong_mon')">🏯 Tông Môn</button>
         <button class="nav-btn" data-menu="bang_xep_hang" onclick="GameCore.switchMenu('bang_xep_hang')">🏆 Thiên Kiêu Bảng</button>
@@ -116,6 +117,7 @@
 
   <!-- Các cành JS riêng từng Menu -->
   <script src="/static/menus/auth/auth.js"></script>
+  <script src="/static/menus/ca_nhan/ca_nhan.js"></script>
   <script src="/static/menus/dong_phu/dong_phu.js"></script>
   <script src="/static/menus/bi_canh/bi_canh.js"></script>
   <script src="/static/menus/tui_do/tui_do.js"></script>

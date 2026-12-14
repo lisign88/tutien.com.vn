@@ -116,7 +116,7 @@
           <div id="dpQiOrb" class="qi-orb">
             <div class="qi-ring"></div>
             <div class="qi-core">
-              <span>Bế Quan</span>
+              <span>Tu Luyện</span>
               <small>Nhấn để thổ nạp</small>
             </div>
           </div>
@@ -310,6 +310,13 @@
           }
         };
       });
+      return;
+    }
+
+    if (activeSubTab === "tui_do") {
+      if (window.MenuTuiDo && typeof window.MenuTuiDo.render === "function") {
+        window.MenuTuiDo.render(bodyEl, player);
+      }
     }
   }
 
@@ -317,10 +324,11 @@
     mountContainer = container;
     container.innerHTML = `
       <div class="dp-subtabs">
-        <button class="dp-subtab ${activeSubTab === "tu_luyen" ? "active" : ""}" data-sub="tu_luyen">✨ Bế Quan Tu Luyện</button>
+        <button class="dp-subtab ${activeSubTab === "tu_luyen" ? "active" : ""}" data-sub="tu_luyen">✨ Tu Luyện</button>
         <button class="dp-subtab ${activeSubTab === "luyen_dan" ? "active" : ""}" data-sub="luyen_dan">🔥 Luyện Đan</button>
         <button class="dp-subtab ${activeSubTab === "luyen_vo" ? "active" : ""}" data-sub="luyen_vo">🥋 Luyện Võ</button>
         <button class="dp-subtab ${activeSubTab === "luyen_khi" ? "active" : ""}" data-sub="luyen_khi">⚒️ Luyện Khí</button>
+        <button class="dp-subtab ${activeSubTab === "tui_do" ? "active" : ""}" data-sub="tui_do">🎒 Túi Càn Khôn</button>
       </div>
       <div id="dpSubBody"></div>
     `;
@@ -337,9 +345,22 @@
     await renderSubContent(document.getElementById("dpSubBody"), player);
   }
 
+  function handlePlayerUpdate(p) {
+    if (activeSubTab === "tu_luyen") {
+      updateTuLuyenControls(p);
+    } else if (activeSubTab === "tui_do") {
+      const bodyEl = document.getElementById("dpSubBody");
+      if (bodyEl && window.MenuTuiDo) window.MenuTuiDo.render(bodyEl, p);
+    }
+  }
+
+  window.MenuDongPhu = {
+    openSubTab: (sub) => { activeSubTab = sub; },
+  };
+
   window.GameCore.registerMenu("dong_phu", {
     render,
-    onPlayerUpdate: updateTuLuyenControls,
+    onPlayerUpdate: handlePlayerUpdate,
     onLeave: stopAuto,
   });
 })();

@@ -72,6 +72,8 @@
     container.querySelectorAll(".td-equip").forEach((b) => { b.onclick = () => equipItem(Number(b.dataset.id)); });
   }
 
+  window.MenuTuiDo = { render };
+
   window.GameCore.registerMenu("tui_do", {
     render,
     onPlayerUpdate: (p) => { if (mountEl) render(mountEl, p); },

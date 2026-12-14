@@ -1,10 +1,15 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v2.1.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v2.2.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v2.2.0 — Menu Cá Nhân & Tối Ưu Động Phủ
+- **Thêm menu chính `👤 Cá Nhân`** (`static/menus/ca_nhan/`): xem đầy đủ hồ sơ tu sĩ, tư chất, nguyên tố, thông số chiến đấu, nền móng cực cảnh (Luyện Thể / Trúc Cơ / Kim Đan) và trang bị đang đeo (Pháp Bảo, Công Pháp) kèm nút gỡ nhanh.
+- **Đưa `🎒 Túi Càn Khôn` vào bên trong `✨ Động Phủ`**: gộp toàn bộ hoạt động tu luyện & quản lý đồ đạc về Động Phủ.
+- Đổi tên tab **Bế Quan Tu Luyện** thành **Tu Luyện** cho gọn gàng.
 
 ### v2.1.0 — Mở Rộng Động Phủ: Luyện Đan · Luyện Võ · Luyện Khí
 - **Đan Phòng (Luyện Đan):** tự luyện chế 5 loại Đan Dược với giá rẻ hơn Vạn Bảo Các, cộng tỉ lệ theo nguyên tố (`Hỏa`, `Mộc`, `Vô`) & tông môn Đan Đỉnh Cốc, có 20% xuất Cực Phẩm x2 viên (`backend/menus/dong_phu/luyen_dan.py`).
