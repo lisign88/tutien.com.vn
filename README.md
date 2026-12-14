@@ -1,10 +1,18 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.1.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.2.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v3.2.0 — Đại Hệ Thống Luyện Võ (Công Pháp · Võ Học · Pháp Thuật · Thần Thông)
+- **4 đại hệ võ đạo** có phân 6 Phẩm Chất (`Hạ → Tiên`) & luyện tập tăng Thuần Thục (`Sơ Nhập → Xuất Thần Nhập Hóa`):
+  1. **📖 Công Pháp** (tu luyện chính): chia 3 loại *Luyện Khí* (dễ nhất), *Luyện Thể* (trung bình) và *Song Tu Thể-Khí* (hiếm nhất, khó luyện nhất nhưng mạnh toàn diện).
+  2. **🥋 Võ Học:** đánh nhau từ cấp thấp, luyện đạt 100% sẽ đột phá **Tầng Võ Ý không giới hạn** để đánh vượt lên cả cảnh giới cao!
+  3. **🔮 Pháp Thuật:** kỹ năng đánh nhau chủ lực từ **Kim Đan trở lên**.
+  4. **⚡ Thần Thông:** chỉ có được qua **Tự Ngộ / Đốn Ngộ** hoặc **Thỉnh Giáo Trưởng Bối Tông Môn** (Truyền Thừa), sát thương & hiệu ứng đặc biệt, có **hồi chiêu theo trận**.
+- **Đa nguồn học:** Tán Tu có sẵn, Tông Môn, Trân Bảo Các, đánh nhau đoạt bí kíp tại Bí Cảnh (22% rơi), Tự Ngộ & Truyền Thừa Trưởng Bối.
 
 ### v3.1.0 — 27 Đan Dược Thuộc 7 Nhóm Tác Dụng Chuyên Biệt
 - **7 nhóm đan dược** có bộ lọc riêng ngay trong Đan Phòng:

@@ -83,6 +83,7 @@ def _auto_migrate_postgres() -> None:
         "ALTER TABLE players ADD COLUMN IF NOT EXISTS temp_buff_battles INTEGER DEFAULT 0",
         "ALTER TABLE players ADD COLUMN IF NOT EXISTS debuff_battles INTEGER DEFAULT 0",
         "ALTER TABLE players ADD COLUMN IF NOT EXISTS debuff_pct INTEGER DEFAULT 0",
+        "ALTER TABLE players ADD COLUMN IF NOT EXISTS martial_data TEXT DEFAULT '{}'",
         "ALTER TABLE inventory_items ADD COLUMN IF NOT EXISTS quality_code VARCHAR(20) DEFAULT ''",
         "ALTER TABLE inventory_items ADD COLUMN IF NOT EXISTS impurity INTEGER DEFAULT 0",
         "ALTER TABLE inventory_items ADD COLUMN IF NOT EXISTS thunder_forged BOOLEAN DEFAULT FALSE",

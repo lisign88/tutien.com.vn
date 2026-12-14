@@ -111,13 +111,21 @@
         </div>
       </div>
 
-      <div class="cn-box">
+      <div class="cn-box" style="margin-bottom:14px;">
         <h4>🛡️ Trang Bị Đang Sử Dụng</h4>
         <div class="cn-equip-grid">
           ${renderEquipSlot("Pháp Bảo", "⚔️", equippedPhapBao)}
-          ${renderEquipSlot("Công Pháp", "📖", equippedCongPhap)}
+          ${renderEquipSlot("Công Pháp (Bí Kíp)", "📖", equippedCongPhap)}
           ${renderEquipSlot("Lò Luyện Đan", "🔥", equippedFurnace)}
         </div>
+      </div>
+
+      <div class="cn-box">
+        <h4>🥋 Công Pháp · Võ Học · Pháp Thuật · Thần Thông Đang Vận Hành</h4>
+        <div class="cn-row"><span>📖 Công Pháp Chính</span><strong class="text-gold">${player.martial_active?.cong_phap || "Chưa kích hoạt"}</strong></div>
+        <div class="cn-row"><span>🥋 Võ Học</span><strong class="text-gold">${player.martial_active?.vo_hoc || "Chưa kích hoạt"}</strong></div>
+        <div class="cn-row"><span>🔮 Pháp Thuật (Kim Đan+)</span><strong class="text-gold">${player.martial_active?.phap_thuat || "Chưa kích hoạt"}</strong></div>
+        <div class="cn-row"><span>⚡ Thần Thông</span><strong style="color:#c084fc">${player.martial_active?.than_thong || "Chưa kích hoạt"}</strong></div>
       </div>
     `;
 

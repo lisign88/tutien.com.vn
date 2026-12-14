@@ -8,7 +8,13 @@ from backend.core.player_service import serialize_player
 from backend.core.security import get_current_player
 from backend.menus.dong_phu.service import breakthrough, cultivate, meditate
 from backend.menus.dong_phu.luyen_dan import craft_dan, get_alchemy_status, promote_alchemy_rank
-from backend.menus.dong_phu.luyen_vo import list_martial_drills, train_martial
+from backend.menus.dong_phu.luyen_vo import (
+    activate_martial,
+    comprehend_martial,
+    get_martial_status,
+    learn_martial,
+    practice_martial,
+)
 from backend.menus.dong_phu.luyen_khi import forge_artifact, list_forge_recipes
 
 router = APIRouter(prefix="/api/dong-phu", tags=["Menu: Động Phủ"])
@@ -68,18 +74,42 @@ def api_promote_alchemy(player: Player = Depends(get_current_player), db: Sessio
     return {"result": result, "player": serialize_player(player), "alchemy": get_alchemy_status(player)}
 
 
-# --- 3. Luyện Võ (Diễn Võ Trường) ---
-@router.get("/luyen-vo/drills")
-def api_martial_drills():
-    return {"drills": list_martial_drills()}
+# --- 3. Luyện Võ (Diễn Võ Trường: Công Pháp, Võ Học, Pháp Thuật, Thần Thông) ---
+@router.get("/luyen-vo/status")
+def api_martial_status(player: Player = Depends(get_current_player)):
+    return get_martial_status(player)
 
 
-@router.post("/luyen-vo/train")
-def api_train_martial(req: ActionCodeRequest, player: Player = Depends(get_current_player), db: Session = Depends(get_db)):
-    result = train_martial(db, player, req.code)
+@router.post("/luyen-vo/learn")
+def api_learn_martial(req: ActionCodeRequest, player: Player = Depends(get_current_player), db: Session = Depends(get_db)):
+    result = learn_martial(db, player, req.code)
     if "error" in result:
         raise HTTPException(status_code=400, detail=result["error"])
-    return {"result": result, "player": serialize_player(player)}
+    return {"result": result, "player": serialize_player(player), "martial": get_martial_status(player)}
+
+
+@router.post("/luyen-vo/activate")
+def api_activate_martial(req: ActionCodeRequest, player: Player = Depends(get_current_player), db: Session = Depends(get_db)):
+    result = activate_martial(db, player, req.code)
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
+    return {"result": result, "player": serialize_player(player), "martial": get_martial_status(player)}
+
+
+@router.post("/luyen-vo/practice")
+def api_practice_martial(req: ActionCodeRequest, player: Player = Depends(get_current_player), db: Session = Depends(get_db)):
+    result = practice_martial(db, player, req.code)
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
+    return {"result": result, "player": serialize_player(player), "martial": get_martial_status(player)}
+
+
+@router.post("/luyen-vo/comprehend")
+def api_comprehend_martial(req: ActionCodeRequest, player: Player = Depends(get_current_player), db: Session = Depends(get_db)):
+    result = comprehend_martial(db, player, req.code)
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
+    return {"result": result, "player": serialize_player(player), "martial": get_martial_status(player)}
 
 
 # --- 4. Luyện Khí (Khí Phòng) ---

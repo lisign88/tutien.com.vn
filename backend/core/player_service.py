@@ -70,11 +70,14 @@ def add_item_to_inventory(
 
 
 def compute_effective_stats(player: Player) -> dict:
+    from backend.menus.dong_phu.luyen_vo import compute_martial_bonuses
+
     sect = SECTS.get(player.sect_code, SECTS["tan_tu"])
-    bonus_atk = 0
-    bonus_def = 0
-    bonus_hp = 0
-    tu_vi_pct = sect["tu_vi_pct"]
+    martial_b = compute_martial_bonuses(player)
+    bonus_atk = martial_b["atk_bonus"]
+    bonus_def = martial_b["def_bonus"]
+    bonus_hp = martial_b["hp_bonus"]
+    tu_vi_pct = sect["tu_vi_pct"] + martial_b["tu_vi_pct"]
 
     for inv in player.inventory:
         if inv.is_equipped and inv.item_code in ITEMS:
@@ -98,6 +101,10 @@ def compute_effective_stats(player: Player) -> dict:
     cultivation_multiplier = (player.linh_can_bonus / 100.0) * (1 + tu_vi_pct / 100.0)
     if (player.enlightenment_turns or 0) > 0 and (player.enlightenment_mult or 100) > 100:
         cultivation_multiplier *= player.enlightenment_mult / 100.0
+
+    from backend.menus.dong_phu.luyen_vo import get_martial_status
+
+    m_status = get_martial_status(player)
 
     return {
         "effective_atk": total_atk,
@@ -176,6 +183,10 @@ def serialize_player(player: Player) -> dict:
     alchemy_rank = player.alchemy_rank or 0
     alchemy_star = max(1, player.alchemy_star or 1)
 
+    from backend.menus.dong_phu.luyen_vo import get_martial_status
+
+    m_status = get_martial_status(player)
+
     return {
         "id": player.id,
         "username": player.username,
@@ -224,5 +235,6 @@ def serialize_player(player: Player) -> dict:
         "temp_buff_battles": player.temp_buff_battles or 0,
         "debuff_battles": player.debuff_battles or 0,
         "debuff_pct": player.debuff_pct or 0,
+        "martial_active": m_status["active_summary"],
         "inventory": inventory_data,
     }

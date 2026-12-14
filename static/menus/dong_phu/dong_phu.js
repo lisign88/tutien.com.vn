@@ -3,6 +3,7 @@
   let autoTimer = null;
   let activeSubTab = "tu_luyen";
   let activeDanGroup = "all";
+  let activeVoType = "all";
   let lastBanner = "Hãy nhấn vào Linh Cầu để bắt đầu hấp thu thiên địa linh khí.";
   let lastCraftResult = "";
   let mountContainer = null;
@@ -297,54 +298,121 @@
     }
 
     if (activeSubTab === "luyen_vo") {
-      const data = await window.GameAPI.request("/dong-phu/luyen-vo/drills");
+      const mStatus = await window.GameAPI.request("/dong-phu/luyen-vo/status");
+      const act = mStatus.active_summary || {};
+      const typeFilters = [{ key: "all", label: "Tất Cả" }, ...(mStatus.types || [])];
+      const list = activeVoType === "all" ? mStatus.skills : mStatus.skills.filter((s) => s.mtype === activeVoType);
+
       bodyEl.innerHTML = `
         <h3>🥋 Diễn Võ Trường — Luyện Võ</h3>
-        <p class="muted">Rèn luyện quyền cước, kiếm pháp và gân cốt để tăng vĩnh viễn chỉ số chiến đấu (có cơ hội Đốn Ngộ Võ Ý x2!).</p>
-        <div class="card-grid">
-          ${data.drills
+        <p class="muted">Học & luyện thuần thục 4 đại hệ: <b>Công Pháp</b> (Luyện Khí / Luyện Thể / Song Tu), <b>Võ Học</b> (tầng Võ Ý vô hạn), <b>Pháp Thuật</b> (Kim Đan+), và <b>Thần Thông</b> (Đốn Ngộ / Truyền Thừa, có hồi chiêu).</p>
+
+        <div class="dan-status-box">
+          <div class="dan-info-card">
+            <h4>⚡ Kỹ Năng Đang Vận Hành</h4>
+            <div>📖 Công Pháp: <b class="text-gold">${act.cong_phap || "—"}</b></div>
+            <div>🥋 Võ Học: <b class="text-gold">${act.vo_hoc || "—"}</b></div>
+            <div>🔮 Pháp Thuật: <b class="text-gold">${act.phap_thuat || "—"}</b></div>
+            <div>⚡ Thần Thông: <b class="text-gold">${act.than_thong || "—"}</b> ${
+              mStatus.than_thong_cd > 0 ? `<small style="color:#ff8a80">(Hồi ${mStatus.than_thong_cd} trận)</small>` : `<small style="color:var(--jade)">(Sẵn sàng)</small>`
+            }</div>
+          </div>
+          <div class="dan-info-card">
+            <h4>🌌 Ngộ Đạo & Truyền Thừa</h4>
+            <p class="muted" style="margin-bottom:10px;">Tự Ngộ để lĩnh hội Công Pháp Song Tu / Tuyệt Học / Thần Thông, hoặc Thỉnh Giáo Trưởng Bối Tông Môn xin Truyền Thừa!</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button id="dpBtnTuNgo" class="btn btn-purple btn-sm">🌌 Tự Ngộ (25 TL · 50 LT)</button>
+              <button id="dpBtnTruongBoi" class="btn btn-gold btn-sm">🙏 Thỉnh Giáo Trưởng Bối (25 TL · 50 LT)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-subtabs" style="margin-bottom:12px;">
+          ${typeFilters
             .map(
-              (d) => `
-            <div class="item-card">
-              <div>
-                <div class="item-top">
-                  <span class="item-title">${d.name}</span>
-                  <span class="rarity">${d.focus}</span>
-                </div>
-                <p class="item-desc">${d.desc}</p>
-                <div class="dp-meta-row" style="margin-top:8px;">
-                  <span>💎 ${d.cost_linh_thach}</span>
-                  <span>⚡ ${d.cost_stamina} Thể lực</span>
-                </div>
-              </div>
-              <div class="item-footer">
-                <small class="muted" style="margin:0">Tăng vĩnh viễn</small>
-                <button class="btn btn-jade btn-sm dp-train-vo" data-code="${d.code}">Luyện Tập</button>
-              </div>
-            </div>`
+              (t) =>
+                `<button class="dp-subtab dp-vo-filter ${activeVoType === t.key ? "active" : ""}" data-type="${t.key}">${t.label}</button>`
             )
             .join("")}
         </div>
-        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}">${lastCraftResult}</div>
+
+        <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}" style="margin-top:0;margin-bottom:14px;">${lastCraftResult}</div>
+
+        <div class="card-grid">
+          ${list
+            .map((s) => {
+              let actionHtml = "";
+              if (s.is_learned) {
+                actionHtml = `
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn ${s.is_active ? "btn-ghost" : "btn-gold"} btn-sm dp-vo-act" data-code="${s.code}">${s.is_active ? "Đang Dùng" : "Kích Hoạt"}</button>
+                    <button class="btn btn-jade btn-sm dp-vo-prac" data-code="${s.code}">Luyện (12 TL)</button>
+                  </div>`;
+              } else if (s.can_learn_direct) {
+                const costTxt = s.learn_cost > 0 ? ` (${s.learn_cost.toLocaleString()} LT)` : " (Miễn phí)";
+                actionHtml = `<button class="btn btn-gold btn-sm dp-vo-learn" data-code="${s.code}">Học${costTxt}</button>`;
+              } else {
+                actionHtml = `<span class="badge badge-muted">${s.req_realm_ok ? "Cần Ngộ / Đoạt / Tông Môn" : `Cần ${s.min_realm_name}+`}</span>`;
+              }
+
+              return `
+              <div class="item-card ${s.is_active ? "equipped" : ""} ${!s.is_learned && !s.can_learn_direct ? "dan-locked" : ""}">
+                <div>
+                  <div class="item-top">
+                    <span class="item-title" style="color:${s.quality_color}">${s.name}</span>
+                    <span class="rarity">${s.quality_name}</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--jade);margin-bottom:4px;">${s.mtype_label} · ${s.subtype}</div>
+                  <p class="item-desc">${s.desc}</p>
+                  <div class="dp-meta-row" style="margin-top:6px;">
+                    <span>📌 ${s.source_label}</span>
+                    <span>🏔️ ${s.min_realm_name}+</span>
+                  </div>
+                  ${
+                    s.is_learned
+                      ? `<div style="font-size:11.5px;color:var(--gold-soft);margin-top:6px;">Thuần thục: <b>${s.mastery_label}</b></div>
+                         <div class="dan-prof-bar"><div class="dan-prof-fill" style="width:${Math.min(100, s.proficiency)}%"></div></div>`
+                      : ""
+                  }
+                </div>
+                <div class="item-footer" style="margin-top:8px;">
+                  <small class="muted" style="margin:0">${s.is_learned ? "Đã lĩnh hội" : "Chưa học"}</small>
+                  ${actionHtml}
+                </div>
+              </div>`;
+            })
+            .join("")}
+        </div>
       `;
-      bodyEl.querySelectorAll(".dp-train-vo").forEach((b) => {
+
+      bodyEl.querySelectorAll(".dp-vo-filter").forEach((b) => {
         b.onclick = async () => {
-          try {
-            const res = await window.GameAPI.request("/dong-phu/luyen-vo/train", {
-              method: "POST",
-              body: JSON.stringify({ code: b.dataset.code }),
-            });
-            lastCraftResult = res.result.message;
-            window.GameCore.updatePlayer(res.player);
-            window.GameCore.showToast(res.result.crit ? "⚡ Đốn ngộ võ ý x2!" : "🥋 Luyện võ hoàn tất!");
-            window.GameCore.refreshLogs();
-            const bar = document.getElementById("dpCraftResult");
-            if (bar) { bar.textContent = lastCraftResult; bar.classList.remove("hidden"); }
-          } catch (err) {
-            window.GameCore.showToast(err.message);
-          }
+          activeVoType = b.dataset.type;
+          await renderSubContent(bodyEl, window.GameCore.getPlayer());
         };
       });
+
+      const callVo = async (endpoint, code) => {
+        try {
+          const res = await window.GameAPI.request(`/dong-phu/luyen-vo/${endpoint}`, {
+            method: "POST",
+            body: JSON.stringify({ code }),
+          });
+          lastCraftResult = res.result.message;
+          window.GameCore.updatePlayer(res.player);
+          window.GameCore.showToast(res.result.message);
+          window.GameCore.refreshLogs();
+          await renderSubContent(bodyEl, res.player);
+        } catch (err) {
+          window.GameCore.showToast(err.message);
+        }
+      };
+
+      document.getElementById("dpBtnTuNgo").onclick = () => callVo("comprehend", "tu_ngo");
+      document.getElementById("dpBtnTruongBoi").onclick = () => callVo("comprehend", "truong_boi");
+      bodyEl.querySelectorAll(".dp-vo-learn").forEach((b) => { b.onclick = () => callVo("learn", b.dataset.code); });
+      bodyEl.querySelectorAll(".dp-vo-act").forEach((b) => { b.onclick = () => callVo("activate", b.dataset.code); });
+      bodyEl.querySelectorAll(".dp-vo-prac").forEach((b) => { b.onclick = () => callVo("practice", b.dataset.code); });
       return;
     }
 

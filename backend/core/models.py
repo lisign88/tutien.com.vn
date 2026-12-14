@@ -70,6 +70,9 @@ class Player(Base):
     debuff_battles: Mapped[int] = mapped_column(Integer, default=0)
     debuff_pct: Mapped[int] = mapped_column(Integer, default=0)
 
+    # Luyện Võ: Công Pháp, Võ Học, Pháp Thuật, Thần Thông (JSON)
+    martial_data: Mapped[str] = mapped_column(Text, default="{}")
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 
