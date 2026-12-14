@@ -126,6 +126,7 @@
           <div class="cultivate-controls">
             <button id="dpBtnCultivate" class="btn btn-jade">🌿 Hấp Thu Linh Khí</button>
             <button id="dpBtnAuto" class="btn btn-ghost">⏱️ Tự Động Tu Luyện: ${autoTimer ? "BẬT" : "TẮT"}</button>
+            <button id="dpBtnMeditate" class="btn btn-ghost">🧘 Điều Tức (Hồi HP & TL)</button>
             <button id="dpBtnBreakStage" class="btn btn-purple hidden"></button>
             <button id="dpBtnBreakMajor" class="btn btn-gold hidden"></button>
           </div>
@@ -145,6 +146,7 @@
           doCultivate();
         }
       };
+      document.getElementById("dpBtnMeditate").onclick = () => window.GameCore.doQuickMeditate();
       document.getElementById("dpBtnBreakStage").onclick = () => doBreakthrough(false);
       document.getElementById("dpBtnBreakMajor").onclick = () => doBreakthrough(true);
       updateTuLuyenControls(player);

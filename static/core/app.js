@@ -38,48 +38,21 @@ window.GameCore = (() => {
     }
   }
 
-  function renderSidebar(p) {
-    document.getElementById("realmSeal").textContent = p.realm_seal || "體";
-    document.getElementById("pDaoHieu").textContent = p.dao_hieu;
-    document.getElementById("pRealm").textContent = p.realm_display;
-    document.getElementById("pSect").textContent = `🏯 ${p.sect_name}`;
-
-    const aptEl = document.getElementById("pAptitude");
-    aptEl.textContent = p.aptitude_name;
-    aptEl.style.color = p.aptitude_color || "#e5c158";
-
-    document.getElementById("pElements").innerHTML = (p.elements || [])
-      .map((e) => `<span class="elem-pill" style="color:${e.color}">${e.name}</span>`)
-      .join("");
-
-    document.getElementById("pCultSpeed").textContent = `Tốc độ tu luyện: x${p.cultivation_multiplier}`;
-
-    const peaks = [];
-    if (p.luyen_the_peak >= 10) peaks.push(`Luyện Thể Cực Cảnh T${p.luyen_the_peak}`);
-    if (p.truc_co_peak > 0) peaks.push(`Trúc Cơ T${p.truc_co_peak}`);
-    if (p.kim_dan_peak > 0) peaks.push(`Kim Đan T${p.kim_dan_peak}`);
-    document.getElementById("pPeaks").innerHTML = peaks
-      .map((txt) => `<span class="peak-chip">${txt}</span>`)
-      .join("");
-
-    document.getElementById("pTuViText").textContent = `${p.tu_vi.toLocaleString()} / ${p.max_tu_vi.toLocaleString()}`;
-    document.getElementById("pTuViBar").style.width = `${Math.min(100, (p.tu_vi / Math.max(1, p.max_tu_vi)) * 100)}%`;
-
-    document.getElementById("pHpText").textContent = `${p.hp.toLocaleString()} / ${p.max_hp.toLocaleString()}`;
-    document.getElementById("pHpBar").style.width = `${Math.min(100, (p.hp / Math.max(1, p.max_hp)) * 100)}%`;
-
-    document.getElementById("pStaminaText").textContent = `${p.stamina} / ${p.max_stamina}`;
-    document.getElementById("pStaminaBar").style.width = `${Math.min(100, (p.stamina / Math.max(1, p.max_stamina)) * 100)}%`;
-
-    document.getElementById("pAtk").textContent = p.atk.toLocaleString();
-    document.getElementById("pDef").textContent = p.defense.toLocaleString();
-    document.getElementById("pLinhThach").textContent = p.linh_thach.toLocaleString();
-    document.getElementById("pRecord").textContent = `${p.wins}T / ${p.losses}B`;
+  function renderTopbarHud(p) {
+    const hud = document.getElementById("topbarHud");
+    if (!hud || !p) return;
+    hud.classList.remove("hidden");
+    document.getElementById("hudName").textContent = p.dao_hieu;
+    document.getElementById("hudRealm").textContent = p.realm_display;
+    document.getElementById("hudTuVi").textContent = `✨ ${p.tu_vi.toLocaleString()}/${p.max_tu_vi.toLocaleString()}`;
+    document.getElementById("hudHp").textContent = `❤️ ${p.hp.toLocaleString()}/${p.max_hp.toLocaleString()}`;
+    document.getElementById("hudStamina").textContent = `⚡ ${p.stamina}/${p.max_stamina}`;
+    document.getElementById("hudLinhThach").textContent = `💎 ${p.linh_thach.toLocaleString()}`;
   }
 
   function updatePlayer(newPlayer) {
     player = newPlayer;
-    renderSidebar(player);
+    renderTopbarHud(player);
     const current = menuRegistry[activeMenu];
     if (current && typeof current.onPlayerUpdate === "function") {
       current.onPlayerUpdate(player);
@@ -116,7 +89,7 @@ window.GameCore = (() => {
     document.getElementById("authMount").classList.add("hidden");
     document.getElementById("gameView").classList.remove("hidden");
     document.getElementById("btnLogout").classList.remove("hidden");
-    renderSidebar(p);
+    renderTopbarHud(p);
     await switchMenu("dong_phu");
     await refreshLogs();
   }
@@ -127,6 +100,8 @@ window.GameCore = (() => {
     player = null;
     document.getElementById("gameView").classList.add("hidden");
     document.getElementById("btnLogout").classList.add("hidden");
+    const hud = document.getElementById("topbarHud");
+    if (hud) hud.classList.add("hidden");
     document.getElementById("authMount").classList.remove("hidden");
     if (window.MenuAuth) window.MenuAuth.render(document.getElementById("authMount"));
   }

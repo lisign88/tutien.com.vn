@@ -6,18 +6,18 @@
   <title>Vạn Cổ Tiên Đồ — Game Tu Tiên (30 Cảnh Giới)</title>
 
   <!-- Thân cây CSS -->
-  <link rel="stylesheet" href="/static/core/base.css?v=2.2.1" />
+  <link rel="stylesheet" href="/static/core/base.css?v=2.2.2" />
 
   <!-- Các cành CSS riêng từng Menu -->
-  <link rel="stylesheet" href="/static/menus/auth/auth.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/ca_nhan/ca_nhan.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/dong_phu/dong_phu.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/bi_canh/bi_canh.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/tui_do/tui_do.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/van_bao_cac/van_bao_cac.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/tong_mon/tong_mon.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/bang_xep_hang/bang_xep_hang.css?v=2.2.1" />
-  <link rel="stylesheet" href="/static/menus/do_giam/do_giam.css?v=2.2.1" />
+  <link rel="stylesheet" href="/static/menus/auth/auth.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/ca_nhan/ca_nhan.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/dong_phu/dong_phu.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/bi_canh/bi_canh.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/tui_do/tui_do.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/van_bao_cac/van_bao_cac.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/tong_mon/tong_mon.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/bang_xep_hang/bang_xep_hang.css?v=2.2.2" />
+  <link rel="stylesheet" href="/static/menus/do_giam/do_giam.css?v=2.2.2" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -30,6 +30,14 @@
         <p class="subtitle">30 Cảnh Giới · 10 Nguyên Tố · 6 Tư Chất</p>
       </div>
     </div>
+    <div id="topbarHud" class="topbar-hud hidden">
+      <span id="hudName" class="hud-name"></span>
+      <span id="hudRealm" class="hud-realm"></span>
+      <span id="hudTuVi" class="hud-chip"></span>
+      <span id="hudHp" class="hud-chip"></span>
+      <span id="hudStamina" class="hud-chip"></span>
+      <span id="hudLinhThach" class="hud-chip hud-gold"></span>
+    </div>
     <div class="topbar-right">
       <span id="dbStatusBadge" class="badge badge-muted">Đang kiểm tra DB...</span>
       <button id="btnLogout" class="btn btn-ghost hidden" onclick="GameCore.logout()">Đăng Xuất</button>
@@ -39,53 +47,9 @@
   <!-- Cành Menu: Đăng Nhập / Nhập Đạo -->
   <main id="authMount"></main>
 
-  <!-- Màn hình Game Chính -->
+  <!-- Màn hình Game Chính (Rộng rãi: Khu chơi chính + Nhật Ký) -->
   <main id="gameView" class="game-layout hidden">
-    <!-- Cột trái: Hồ sơ Tu Sĩ -->
-    <aside class="sidebar glass">
-      <div class="profile-header">
-        <div class="realm-seal" id="realmSeal">體</div>
-        <div>
-          <h2 id="pDaoHieu">—</h2>
-          <div class="realm-title" id="pRealm">—</div>
-          <div class="sect-tag" id="pSect">—</div>
-        </div>
-      </div>
-
-      <div class="linh-can-box">
-        <span class="label">Tư Chất & Nguyên Tố</span>
-        <strong id="pAptitude">—</strong>
-        <div id="pElements" class="elem-pills"></div>
-        <small id="pCultSpeed" style="color:var(--jade);font-size:12px;">Tốc độ tu luyện: x1.0</small>
-        <div id="pPeaks" class="peak-row"></div>
-      </div>
-
-      <div class="bars">
-        <div class="bar-item">
-          <div class="bar-label"><span>Tu Vi</span><span id="pTuViText">0 / 100</span></div>
-          <div class="progress"><div id="pTuViBar" class="progress-fill fill-gold"></div></div>
-        </div>
-        <div class="bar-item">
-          <div class="bar-label"><span>Sinh Lực (HP)</span><span id="pHpText">120 / 120</span></div>
-          <div class="progress"><div id="pHpBar" class="progress-fill fill-red"></div></div>
-        </div>
-        <div class="bar-item">
-          <div class="bar-label"><span>Thể Lực</span><span id="pStaminaText">100 / 100</span></div>
-          <div class="progress"><div id="pStaminaBar" class="progress-fill fill-jade"></div></div>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-box"><span>Công Kích</span><strong id="pAtk">0</strong></div>
-        <div class="stat-box"><span>Phòng Thủ</span><strong id="pDef">0</strong></div>
-        <div class="stat-box"><span>Linh Thạch</span><strong id="pLinhThach" class="text-gold">0</strong></div>
-        <div class="stat-box"><span>Chiến Tích</span><strong id="pRecord">0T / 0B</strong></div>
-      </div>
-
-      <button class="btn btn-ghost btn-full" onclick="GameCore.doQuickMeditate()">🧘 Điều Tức (Hồi Đầy HP & Thể Lực)</button>
-    </aside>
-
-    <!-- Cột giữa: Thanh Menu & Vùng gắn từng cành Menu -->
+    <!-- Cột trái mở rộng: Thanh Menu & Vùng gắn từng cành Menu -->
     <section class="main-panel">
       <nav class="nav-tabs glass">
         <button class="nav-btn" data-menu="ca_nhan" onclick="GameCore.switchMenu('ca_nhan')">👤 Cá Nhân</button>
@@ -112,18 +76,18 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- Thân cây JS -->
-  <script src="/static/core/api.js?v=2.2.1"></script>
-  <script src="/static/core/app.js?v=2.2.1"></script>
+  <script src="/static/core/api.js?v=2.2.2"></script>
+  <script src="/static/core/app.js?v=2.2.2"></script>
 
   <!-- Các cành JS riêng từng Menu -->
-  <script src="/static/menus/auth/auth.js?v=2.2.1"></script>
-  <script src="/static/menus/ca_nhan/ca_nhan.js?v=2.2.1"></script>
-  <script src="/static/menus/dong_phu/dong_phu.js?v=2.2.1"></script>
-  <script src="/static/menus/bi_canh/bi_canh.js?v=2.2.1"></script>
-  <script src="/static/menus/tui_do/tui_do.js?v=2.2.1"></script>
-  <script src="/static/menus/van_bao_cac/van_bao_cac.js?v=2.2.1"></script>
-  <script src="/static/menus/tong_mon/tong_mon.js?v=2.2.1"></script>
-  <script src="/static/menus/bang_xep_hang/bang_xep_hang.js?v=2.2.1"></script>
-  <script src="/static/menus/do_giam/do_giam.js?v=2.2.1"></script>
+  <script src="/static/menus/auth/auth.js?v=2.2.2"></script>
+  <script src="/static/menus/ca_nhan/ca_nhan.js?v=2.2.2"></script>
+  <script src="/static/menus/dong_phu/dong_phu.js?v=2.2.2"></script>
+  <script src="/static/menus/bi_canh/bi_canh.js?v=2.2.2"></script>
+  <script src="/static/menus/tui_do/tui_do.js?v=2.2.2"></script>
+  <script src="/static/menus/van_bao_cac/van_bao_cac.js?v=2.2.2"></script>
+  <script src="/static/menus/tong_mon/tong_mon.js?v=2.2.2"></script>
+  <script src="/static/menus/bang_xep_hang/bang_xep_hang.js?v=2.2.2"></script>
+  <script src="/static/menus/do_giam/do_giam.js?v=2.2.2"></script>
 </body>
 </html>
