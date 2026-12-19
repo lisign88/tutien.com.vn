@@ -1,7 +1,8 @@
-// Cành Frontend: Menu Vạn Bảo Các (Có bộ lọc Dược Liệu, Lò Luyện, Đan Dược, Pháp Bảo, Công Pháp)
+// Cành Frontend: Menu Vạn Bảo Các (Thanh lọc gọn + Tìm kiếm nhanh)
 (() => {
   let cachedItems = null;
-  let activeFilter = "all";
+  let activeFilter = "nguyen_lieu";
+  let searchQ = "";
 
   async function buyItem(code) {
     try {
@@ -10,8 +11,8 @@
         body: JSON.stringify({ item_code: code }),
       });
       window.GameCore.updatePlayer(data.player);
+      window.GameCore.prependLog("vat_pham", data.result.message);
       window.GameCore.showToast(data.result.message);
-      window.GameCore.refreshLogs();
     } catch (err) {
       window.GameCore.showToast(err.message);
     }
@@ -24,26 +25,31 @@
     }
 
     const filters = [
-      { key: "all", label: "Tất Cả" },
       { key: "nguyen_lieu", label: "🌿 Dược Liệu" },
-      { key: "lo_luyen", label: "🔥 Lò Luyện Đan" },
+      { key: "lo_luyen", label: "🔥 Lò Luyện" },
       { key: "dan_duoc", label: "💊 Đan Dược" },
       { key: "phap_bao", label: "⚔️ Pháp Bảo" },
       { key: "cong_phap", label: "📖 Công Pháp" },
+      { key: "all", label: "Tất Cả" },
     ];
 
-    const list = activeFilter === "all" ? cachedItems : cachedItems.filter((i) => i.type === activeFilter);
+    let list = activeFilter === "all" ? cachedItems : cachedItems.filter((i) => i.type === activeFilter);
+    if (searchQ.trim()) {
+      const kw = searchQ.trim().toLowerCase();
+      list = list.filter((i) => i.name.toLowerCase().includes(kw) || i.desc.toLowerCase().includes(kw));
+    }
 
     container.innerHTML = `
-      <h3>🏮 Vạn Bảo Các</h3>
-      <p class="muted">Mua Dược Liệu luyện đan, Lò Luyện Đan, Đan Dược, Pháp Bảo và Công Pháp thượng thừa.</p>
-      <div class="dp-subtabs">
-        ${filters
-          .map(
-            (f) =>
-              `<button class="dp-subtab vbc-filter ${activeFilter === f.key ? "active" : ""}" data-filter="${f.key}">${f.label}</button>`
-          )
-          .join("")}
+      <div class="smart-toolbar">
+        <div class="seg-toggle" style="flex-wrap:wrap;">
+          ${filters
+            .map(
+              (f) =>
+                `<button class="seg-btn vbc-filter ${activeFilter === f.key ? "active" : ""}" data-filter="${f.key}">${f.label}</button>`
+            )
+            .join("")}
+        </div>
+        <input id="vbcSearch" class="smart-search" type="text" placeholder="🔍 Tìm hàng..." value="${searchQ}" />
       </div>
       <div class="card-grid">
         ${list
@@ -73,6 +79,16 @@
         render(container);
       };
     });
+    const sInp = document.getElementById("vbcSearch");
+    if (sInp) {
+      sInp.oninput = (e) => {
+        searchQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(container);
+        const nextInp = document.getElementById("vbcSearch");
+        if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+      };
+    }
     container.querySelectorAll(".vbc-buy").forEach((b) => {
       b.onclick = () => buyItem(b.dataset.code);
     });

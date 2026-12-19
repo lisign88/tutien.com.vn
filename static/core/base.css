@@ -215,17 +215,80 @@ body {
 .muted { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 .panel-head-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 
-/* Shared Cards */
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.item-card {
+/* Shared Toolbar & Smart Filters */
+.smart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 11px;
   background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.smart-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.smart-select,
+.smart-search {
+  background: rgba(9, 13, 20, 0.9);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 13px;
+  outline: none;
+}
+.smart-select:focus,
+.smart-search:focus {
+  border-color: var(--gold);
+}
+.smart-search {
+  min-width: 170px;
+}
+.seg-toggle {
+  display: inline-flex;
+  background: rgba(9, 13, 20, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-btn.active {
+  background: rgba(229, 193, 88, 0.18);
+  color: var(--gold-soft);
+}
+
+/* Shared Cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.item-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  padding: 14px;
+  padding: 13px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 9px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.item-card:hover {
+  border-color: rgba(229, 193, 88, 0.35);
 }
 .item-card.equipped { border-color: var(--jade); background: rgba(56, 217, 169, 0.08); }
 .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }

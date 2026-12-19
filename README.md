@@ -1,10 +1,15 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.4.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.5.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v3.5.0 — Giao Diện Thông Minh, Gọn Gàng & Tìm Kiếm Nhanh
+- **Mặc định chỉ hiện thứ dùng được ngay:** `🔥 Luyện Đan` mặc định mở tab *Đã Mở Khóa*; `🥋 Luyện Võ` mặc định mở tab *Của Tôi / Có Thể Học* (tự đưa kỹ năng Đang Dùng → Đã Học lên đầu); muốn xem đủ 27 đan / 42 bí kíp chỉ cần bấm nút *Tất Cả*.
+- **Gom toàn bộ bộ lọc vào 1 thanh công cụ gọn (`smart-toolbar`):** dropdown chọn nhóm/loại/tác dụng + ô **🔍 Tìm nhanh theo tên** ở cả Luyện Đan, Luyện Võ, Túi Càn Khôn và Vạn Bảo Các.
+- **Thu gọn khu kỹ năng đang vận hành** thành 1 dải 5 ô ngang sạch sẽ thay cho 2 hộp lớn.
 
 ### v3.4.0 — Kho 42 Bí Kíp & 4 Tác Dụng Chiến Đấu (Đánh Nhau · Phòng Thủ · Thân Pháp · Bảo Mệnh)
 - Mở rộng lên **42 bí kíp**: **12 Công Pháp** (5 Luyện Khí, 4 Luyện Thể, 3 Song Tu Thể-Khí), **11 Võ Học**, **10 Pháp Thuật (Kim Đan+)**, **9 Thần Thông**.

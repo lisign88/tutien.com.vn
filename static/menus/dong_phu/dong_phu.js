@@ -3,8 +3,12 @@
   let autoTimer = null;
   let activeSubTab = "tu_luyen";
   let activeDanGroup = "all";
+  let danShowAll = false;
+  let danSearch = "";
   let activeVoType = "all";
   let activeVoRole = "all";
+  let voShowAll = false;
+  let voSearch = "";
   let lastBanner = "Hãy nhấn vào Linh Cầu để bắt đầu hấp thu thiên địa linh khí.";
   let lastCraftResult = "";
   let mountContainer = null;
@@ -188,19 +192,20 @@
            }`
         : `<div class="text-gold">Đã đạt đỉnh phong <b>Đan Đế</b>!</div>`;
 
-      const groups = [{ key: "all", label: "Tất Cả" }, ...(alch.groups || [])];
-      const filteredRecipes =
-        activeDanGroup === "all"
-          ? alch.recipes
-          : alch.recipes.filter((r) => r.group === activeDanGroup);
+      const groups = [{ key: "all", label: "Tất Cả 7 Nhóm Đan" }, ...(alch.groups || [])];
+      let filteredRecipes = alch.recipes.filter((r) => (danShowAll ? true : r.unlocked));
+      if (activeDanGroup !== "all") filteredRecipes = filteredRecipes.filter((r) => r.group === activeDanGroup);
+      if (danSearch.trim()) {
+        const kw = danSearch.trim().toLowerCase();
+        filteredRecipes = filteredRecipes.filter((r) => r.name.toLowerCase().includes(kw) || r.desc.toLowerCase().includes(kw));
+      }
+
+      const unlockedCount = alch.recipes.filter((r) => r.unlocked).length;
 
       bodyEl.innerHTML = `
-        <h3>🔥 Đan Phòng — Luyện Đan</h3>
-        <p class="muted">7 cấp (Phụ Trợ → Đan Đế, mỗi cấp 9 Tinh) · 7 nhóm tác dụng · 6 Phẩm Chất · Đan bậc Đại Sư+ phẩm chất cao có Đan Lôi Kiếp!</p>
-
         <div class="dan-status-box">
           <div class="dan-info-card">
-            <h4>🎖️ Cấp Luyện Đan: <span class="text-gold">${alch.title}</span></h4>
+            <h4>🎖️ Luyện Đan Sư: <span class="text-gold">${alch.title}</span></h4>
             ${promoteHtml}
           </div>
           <div class="dan-info-card">
@@ -209,18 +214,25 @@
           </div>
         </div>
 
-        <div class="dp-subtabs" style="margin-bottom:12px;">
-          ${groups
-            .map(
-              (g) =>
-                `<button class="dp-subtab dp-dan-filter ${activeDanGroup === g.key ? "active" : ""}" data-group="${g.key}">${g.label}</button>`
-            )
-            .join("")}
+        <div class="smart-toolbar">
+          <div class="seg-toggle">
+            <button class="seg-btn dp-dan-scope ${!danShowAll ? "active" : ""}" data-all="0">✅ Đã Mở (${unlockedCount})</button>
+            <button class="seg-btn dp-dan-scope ${danShowAll ? "active" : ""}" data-all="1">📚 Tất Cả (${alch.recipes.length})</button>
+          </div>
+          <div class="smart-toolbar-group">
+            <select id="dpDanGroupSelect" class="smart-select">
+              ${groups.map((g) => `<option value="${g.key}" ${activeDanGroup === g.key ? "selected" : ""}>${g.label}</option>`).join("")}
+            </select>
+            <input id="dpDanSearch" class="smart-search" type="text" placeholder="🔍 Tìm tên đan..." value="${danSearch}" />
+          </div>
         </div>
 
         <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}" style="margin-top:0;margin-bottom:14px;">${lastCraftResult}</div>
 
-        <div class="card-grid">
+        ${
+          filteredRecipes.length === 0
+            ? `<div class="tui-do-empty">Không tìm thấy đan phương phù hợp. Hãy chuyển sang tab <b>Tất Cả</b> hoặc đổi bộ lọc.</div>`
+            : `<div class="card-grid">
           ${filteredRecipes
             .map((r) => {
               const matsHtml = r.materials
@@ -230,10 +242,10 @@
                 )
                 .join("");
               const canClick = r.unlocked && alch.furnace && r.has_all_mats;
-              let btnLabel = "🔥 Khai Lò Luyện";
-              if (!alch.furnace) btnLabel = "Cần Lò Luyện";
-              else if (!r.unlocked) btnLabel = "Chưa Mở Khóa";
-              else if (!r.has_all_mats) btnLabel = "Thiếu Nguyên Liệu";
+              let btnLabel = "🔥 Khai Lò";
+              if (!alch.furnace) btnLabel = "Cần Lò";
+              else if (!r.unlocked) btnLabel = "Khóa";
+              else if (!r.has_all_mats) btnLabel = "Thiếu Dược";
 
               return `
               <div class="item-card ${r.unlocked ? "" : "dan-locked"}">
@@ -242,13 +254,12 @@
                     <span class="item-title">${r.name}</span>
                     <span class="rarity">${r.tier_name}</span>
                   </div>
-                  <div style="font-size:11.5px;color:var(--jade);margin-bottom:4px;">${r.group_label}</div>
+                  <div style="font-size:11.5px;color:var(--jade);margin-bottom:4px;">${r.group_label} · 🏔️ ${r.realm_label}</div>
                   <p class="item-desc">${r.desc}</p>
                   <div class="dp-meta-row" style="margin-top:6px;">
-                    <span>🏔️ ${r.realm_label}</span>
                     <span>⚡ ${r.cost_stamina} TL</span>
                     <span class="dp-rate">🎯 ${r.success_rate}%</span>
-                    ${r.has_thunder_tribulation ? `<span style="color:#c084fc">⚡ Có Lôi Kiếp</span>` : ""}
+                    ${r.has_thunder_tribulation ? `<span style="color:#c084fc">⚡ Lôi Kiếp</span>` : ""}
                   </div>
                   <div class="dan-mat-list">${matsHtml}</div>
                   <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
@@ -257,22 +268,34 @@
                   <div class="dan-prof-bar"><div class="dan-prof-fill" style="width:${r.proficiency}%"></div></div>
                   ${r.lock_reason ? `<div style="font-size:11.5px;color:#ff8a80;margin-top:5px;">🔒 ${r.lock_reason}</div>` : ""}
                 </div>
-                <div class="item-footer" style="margin-top:6px;">
-                  <small class="muted" style="margin:0">${r.unlocked ? "Luyện để tăng thuần thục" : "Khóa"}</small>
+                <div class="item-footer" style="margin-top:4px;">
+                  <small class="muted" style="margin:0">${r.unlocked ? "Sẵn sàng luyện" : "Chưa mở"}</small>
                   <button class="btn btn-gold btn-sm dp-craft-dan" data-code="${r.code}" ${canClick ? "" : "disabled"}>${btnLabel}</button>
                 </div>
               </div>`;
             })
             .join("")}
-        </div>
+        </div>`
+        }
       `;
 
-      bodyEl.querySelectorAll(".dp-dan-filter").forEach((b) => {
+      bodyEl.querySelectorAll(".dp-dan-scope").forEach((b) => {
         b.onclick = async () => {
-          activeDanGroup = b.dataset.group;
+          danShowAll = b.dataset.all === "1";
           await renderSubContent(bodyEl, window.GameCore.getPlayer());
         };
       });
+      document.getElementById("dpDanGroupSelect").onchange = async (e) => {
+        activeDanGroup = e.target.value;
+        await renderSubContent(bodyEl, window.GameCore.getPlayer());
+      };
+      document.getElementById("dpDanSearch").oninput = async (e) => {
+        danSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        await renderSubContent(bodyEl, window.GameCore.getPlayer());
+        const inp = document.getElementById("dpDanSearch");
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      };
 
       const promoBtn = document.getElementById("dpBtnPromoteAlch");
       if (promoBtn) {
@@ -326,58 +349,67 @@
       const mStatus = cachedMartial || (await window.GameAPI.request("/dong-phu/luyen-vo/status"));
       cachedMartial = mStatus;
       const act = mStatus.active_summary || {};
-      const typeFilters = [{ key: "all", label: "Tất Cả" }, ...(mStatus.types || [])];
+      const typeFilters = [{ key: "all", label: "Tất Cả Loại" }, ...(mStatus.types || [])];
       const roleFilters = [{ key: "all", label: "Mọi Tác Dụng" }, ...(mStatus.roles || [])];
-      let list = activeVoType === "all" ? mStatus.skills : mStatus.skills.filter((s) => s.mtype === activeVoType);
-      if (activeVoRole !== "all") {
-        list = list.filter((s) => s.role === activeVoRole);
+
+      const actionableCount = mStatus.skills.filter((s) => s.is_learned || s.can_learn_direct).length;
+      let list = mStatus.skills.filter((s) => (voShowAll ? true : s.is_learned || s.can_learn_direct));
+      if (activeVoType !== "all") list = list.filter((s) => s.mtype === activeVoType);
+      if (activeVoRole !== "all") list = list.filter((s) => s.role === activeVoRole);
+      if (voSearch.trim()) {
+        const kw = voSearch.trim().toLowerCase();
+        list = list.filter((s) => s.name.toLowerCase().includes(kw) || s.desc.toLowerCase().includes(kw));
       }
+      // Sắp xếp thông minh: Đang dùng lên đầu -> Đã học -> Có thể học -> Chưa mở
+      list.sort((a, b) => (b.is_active - a.is_active) || (b.is_learned - a.is_learned) || (b.can_learn_direct - a.can_learn_direct));
+
+      const slotPill = (label, val) => {
+        const filled = val && val !== "Chưa kích hoạt";
+        return `<div class="vo-slot-pill ${filled ? "filled" : ""}"><span>${label}</span><strong title="${val}">${val || "Trống"}</strong></div>`;
+      };
 
       bodyEl.innerHTML = `
-        <h3>🥋 Diễn Võ Trường — Luyện Võ</h3>
-        <p class="muted">Có thể vận hành <b>2 Công Pháp cùng lúc</b> (kết hợp <b>Luyện Khí + Luyện Thể</b> để kích hoạt Cộng Hưởng Song Tu!), cùng Võ Học vô hạn tầng, Pháp Thuật (Kim Đan+) và Thần Thông.</p>
+        <div class="vo-active-ribbon">
+          ${slotPill("📖 Luyện Khí", act.cong_phap_khi)}
+          ${slotPill("🛡️ Luyện Thể", act.cong_phap_the)}
+          ${slotPill("🥋 Võ Học", act.vo_hoc)}
+          ${slotPill("🔮 Pháp Thuật", act.phap_thuat)}
+          ${slotPill(`⚡ Thần Thông ${mStatus.than_thong_cd > 0 ? `(Hồi ${mStatus.than_thong_cd})` : ""}`, act.than_thong)}
+        </div>
 
-        <div class="dan-status-box">
-          <div class="dan-info-card">
-            <h4>⚡ Kỹ Năng Đang Vận Hành ${act.has_synergy ? `<span class="badge badge-ok" style="margin-left:6px;">✨ Song Tu Thể-Khí (+15% TV, +10% C/T)</span>` : ""}</h4>
-            <div>📖 Công Pháp Luyện Khí: <b class="text-gold">${act.cong_phap_khi || "Chưa kích hoạt"}</b></div>
-            <div>🛡️ Công Pháp Luyện Thể: <b class="text-gold">${act.cong_phap_the || "Chưa kích hoạt"}</b></div>
-            <div>🥋 Võ Học: <b class="text-gold">${act.vo_hoc || "—"}</b></div>
-            <div>🔮 Pháp Thuật: <b class="text-gold">${act.phap_thuat || "—"}</b></div>
-            <div>⚡ Thần Thông: <b class="text-gold">${act.than_thong || "—"}</b> ${
-              mStatus.than_thong_cd > 0 ? `<small style="color:#ff8a80">(Hồi ${mStatus.than_thong_cd} trận)</small>` : `<small style="color:var(--jade)">(Sẵn sàng)</small>`
-            }</div>
+        <div class="vo-action-bar">
+          <div>
+            ${act.has_synergy ? `<span class="badge badge-ok" style="margin-right:8px;">✨ Song Tu Thể-Khí (+15% TV, +10% C/T)</span>` : ""}
+            <span style="color:var(--muted)">Tìm tuyệt học hiếm & Thần Thông qua Đốn Ngộ hoặc Trưởng Bối:</span>
           </div>
-          <div class="dan-info-card">
-            <h4>🌌 Ngộ Đạo & Truyền Thừa</h4>
-            <p class="muted" style="margin-bottom:10px;">Tự Ngộ để lĩnh hội Công Pháp Song Tu / Tuyệt Học / Thần Thông, hoặc Thỉnh Giáo Trưởng Bối Tông Môn xin Truyền Thừa!</p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button id="dpBtnTuNgo" class="btn btn-purple btn-sm">🌌 Tự Ngộ (25 TL · 50 LT)</button>
-              <button id="dpBtnTruongBoi" class="btn btn-gold btn-sm">🙏 Thỉnh Giáo Trưởng Bối (25 TL · 50 LT)</button>
-            </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="dpBtnTuNgo" class="btn btn-purple btn-sm">🌌 Tự Ngộ (25 TL · 50 LT)</button>
+            <button id="dpBtnTruongBoi" class="btn btn-gold btn-sm">🙏 Thỉnh Giáo Trưởng Bối</button>
           </div>
         </div>
 
-        <div class="dp-subtabs" style="margin-bottom:8px;padding-bottom:8px;">
-          ${typeFilters
-            .map(
-              (t) =>
-                `<button class="dp-subtab dp-vo-filter ${activeVoType === t.key ? "active" : ""}" data-type="${t.key}">${t.label}</button>`
-            )
-            .join("")}
-        </div>
-        <div class="dp-subtabs" style="margin-bottom:12px;">
-          ${roleFilters
-            .map(
-              (r) =>
-                `<button class="dp-subtab dp-vo-role ${activeVoRole === r.key ? "active" : ""}" data-role="${r.key}">${r.label}</button>`
-            )
-            .join("")}
+        <div class="smart-toolbar">
+          <div class="seg-toggle">
+            <button class="seg-btn dp-vo-scope ${!voShowAll ? "active" : ""}" data-all="0">✅ Của Tôi / Có Thể Học (${actionableCount})</button>
+            <button class="seg-btn dp-vo-scope ${voShowAll ? "active" : ""}" data-all="1">📚 Toàn Bộ (${mStatus.skills.length})</button>
+          </div>
+          <div class="smart-toolbar-group">
+            <select id="dpVoTypeSelect" class="smart-select">
+              ${typeFilters.map((t) => `<option value="${t.key}" ${activeVoType === t.key ? "selected" : ""}>${t.label}</option>`).join("")}
+            </select>
+            <select id="dpVoRoleSelect" class="smart-select">
+              ${roleFilters.map((r) => `<option value="${r.key}" ${activeVoRole === r.key ? "selected" : ""}>${r.label}</option>`).join("")}
+            </select>
+            <input id="dpVoSearch" class="smart-search" type="text" placeholder="🔍 Tìm bí kíp..." value="${voSearch}" />
+          </div>
         </div>
 
         <div id="dpCraftResult" class="dp-result-bar ${lastCraftResult ? "" : "hidden"}" style="margin-top:0;margin-bottom:14px;">${lastCraftResult}</div>
 
-        <div class="card-grid">
+        ${
+          list.length === 0
+            ? `<div class="tui-do-empty">Chưa có bí kíp nào khớp bộ lọc. Hãy chọn <b>Toàn Bộ (${mStatus.skills.length})</b> để xem thêm!</div>`
+            : `<div class="card-grid">
           ${list
             .map((s) => {
               let actionHtml = "";
@@ -385,13 +417,13 @@
                 actionHtml = `
                   <div style="display:flex;gap:6px;">
                     <button class="btn ${s.is_active ? "btn-ghost" : "btn-gold"} btn-sm dp-vo-act" data-code="${s.code}">${s.is_active ? "Đang Dùng" : "Kích Hoạt"}</button>
-                    <button class="btn btn-jade btn-sm dp-vo-prac" data-code="${s.code}">Luyện (12 TL)</button>
+                    <button class="btn btn-jade btn-sm dp-vo-prac" data-code="${s.code}">Luyện</button>
                   </div>`;
               } else if (s.can_learn_direct) {
                 const costTxt = s.learn_cost > 0 ? ` (${s.learn_cost.toLocaleString()} LT)` : " (Miễn phí)";
                 actionHtml = `<button class="btn btn-gold btn-sm dp-vo-learn" data-code="${s.code}">Học${costTxt}</button>`;
               } else {
-                actionHtml = `<span class="badge badge-muted">${s.req_realm_ok ? "Cần Ngộ / Đoạt / Tông Môn" : `Cần ${s.min_realm_name}+`}</span>`;
+                actionHtml = `<span class="badge badge-muted">${s.req_realm_ok ? "Ngộ / Đoạt / Tông Môn" : `Cần ${s.min_realm_name}+`}</span>`;
               }
 
               return `
@@ -405,7 +437,6 @@
                   <p class="item-desc">${s.desc}</p>
                   <div class="dp-meta-row" style="margin-top:6px;">
                     <span>📌 ${s.source_label}</span>
-                    <span>🏔️ ${s.min_realm_name}+</span>
                   </div>
                   ${
                     s.is_learned
@@ -414,28 +445,38 @@
                       : ""
                   }
                 </div>
-                <div class="item-footer" style="margin-top:8px;">
-                  <small class="muted" style="margin:0">${s.is_learned ? "Đã lĩnh hội" : "Chưa học"}</small>
+                <div class="item-footer" style="margin-top:6px;">
+                  <small class="muted" style="margin:0">${s.is_learned ? "Đã học" : `🏔️ ${s.min_realm_name}+`}</small>
                   ${actionHtml}
                 </div>
               </div>`;
             })
             .join("")}
-        </div>
+        </div>`
+        }
       `;
 
-      bodyEl.querySelectorAll(".dp-vo-filter").forEach((b) => {
+      bodyEl.querySelectorAll(".dp-vo-scope").forEach((b) => {
         b.onclick = async () => {
-          activeVoType = b.dataset.type;
+          voShowAll = b.dataset.all === "1";
           await renderSubContent(bodyEl, window.GameCore.getPlayer());
         };
       });
-      bodyEl.querySelectorAll(".dp-vo-role").forEach((b) => {
-        b.onclick = async () => {
-          activeVoRole = b.dataset.role;
-          await renderSubContent(bodyEl, window.GameCore.getPlayer());
-        };
-      });
+      document.getElementById("dpVoTypeSelect").onchange = async (e) => {
+        activeVoType = e.target.value;
+        await renderSubContent(bodyEl, window.GameCore.getPlayer());
+      };
+      document.getElementById("dpVoRoleSelect").onchange = async (e) => {
+        activeVoRole = e.target.value;
+        await renderSubContent(bodyEl, window.GameCore.getPlayer());
+      };
+      document.getElementById("dpVoSearch").oninput = async (e) => {
+        voSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        await renderSubContent(bodyEl, window.GameCore.getPlayer());
+        const inp = document.getElementById("dpVoSearch");
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      };
 
       const callVo = async (endpoint, code, btnEl) => {
         if (isActionBusy) return;

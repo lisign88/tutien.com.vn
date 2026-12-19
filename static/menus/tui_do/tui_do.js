@@ -1,6 +1,8 @@
-// Cành Frontend: Menu Túi Càn Khôn (Hỗ trợ Đan Dược theo Phẩm Chất, Lò Luyện, Pháp Bảo, Công Pháp, Dược Liệu)
+// Cành Frontend: Menu Túi Càn Khôn (Phân loại thông minh + Tìm kiếm)
 (() => {
   let mountEl = null;
+  let activeTab = "all";
+  let searchQ = "";
 
   async function useItem(id) {
     try {
@@ -9,8 +11,8 @@
         body: JSON.stringify({ inventory_id: id }),
       });
       window.GameCore.updatePlayer(data.player);
+      window.GameCore.prependLog("vat_pham", data.result.message);
       window.GameCore.showToast(data.result.message);
-      window.GameCore.refreshLogs();
     } catch (err) {
       window.GameCore.showToast(err.message);
     }
@@ -23,8 +25,8 @@
         body: JSON.stringify({ inventory_id: id }),
       });
       window.GameCore.updatePlayer(data.player);
+      window.GameCore.prependLog("vat_pham", data.result.message);
       window.GameCore.showToast(data.result.message);
-      window.GameCore.refreshLogs();
     } catch (err) {
       window.GameCore.showToast(err.message);
     }
@@ -32,13 +34,37 @@
 
   function render(container, player) {
     mountEl = container;
-    const inv = player?.inventory || [];
+    const allInv = player?.inventory || [];
+    const tabs = [
+      { key: "all", label: `Tất Cả (${allInv.length})` },
+      { key: "dan_duoc", label: "💊 Đan Dược" },
+      { key: "nguyen_lieu", label: "🌿 Dược Liệu" },
+      { key: "equip", label: "🛡️ Trang Bị & Lò" },
+    ];
+
+    let inv = allInv;
+    if (activeTab === "equip") {
+      inv = inv.filter((i) => ["phap_bao", "cong_phap", "lo_luyen"].includes(i.item_type));
+    } else if (activeTab !== "all") {
+      inv = inv.filter((i) => i.item_type === activeTab);
+    }
+    if (searchQ.trim()) {
+      const kw = searchQ.trim().toLowerCase();
+      inv = inv.filter((i) => i.item_name.toLowerCase().includes(kw) || i.desc.toLowerCase().includes(kw));
+    }
+
     container.innerHTML = `
-      <h3>🎒 Túi Càn Khôn</h3>
-      <p class="muted">Đan Dược phục dụng trực tiếp; Pháp Bảo, Công Pháp và Lò Luyện Đan chọn Trang Bị; Dược Liệu dùng trong Đan Phòng.</p>
+      <div class="smart-toolbar">
+        <div class="seg-toggle">
+          ${tabs
+            .map((t) => `<button class="seg-btn td-tab ${activeTab === t.key ? "active" : ""}" data-tab="${t.key}">${t.label}</button>`)
+            .join("")}
+        </div>
+        <input id="tdSearch" class="smart-search" type="text" placeholder="🔍 Tìm vật phẩm..." value="${searchQ}" />
+      </div>
       ${
         inv.length === 0
-          ? `<div class="tui-do-empty">Túi Càn Khôn đang trống. Hãy ghé Vạn Bảo Các hoặc đánh Yêu Thú tại Bí Cảnh.</div>`
+          ? `<div class="tui-do-empty">Không có vật phẩm nào trong mục này.</div>`
           : `<div class="card-grid">
               ${inv
                 .map((item) => {
@@ -61,7 +87,7 @@
                       <p class="item-desc">${item.desc}</p>
                     </div>
                     <div class="item-footer">
-                      <small class="muted" style="margin:0">Số lượng: <b>${item.quantity}</b></small>
+                      <small class="muted" style="margin:0">SL: <b>${item.quantity}</b></small>
                       ${btn}
                     </div>
                   </div>`;
@@ -71,6 +97,19 @@
       }
     `;
 
+    container.querySelectorAll(".td-tab").forEach((b) => {
+      b.onclick = () => { activeTab = b.dataset.tab; render(container, window.GameCore.getPlayer()); };
+    });
+    const sInp = document.getElementById("tdSearch");
+    if (sInp) {
+      sInp.oninput = (e) => {
+        searchQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(container, window.GameCore.getPlayer());
+        const nextInp = document.getElementById("tdSearch");
+        if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+      };
+    }
     container.querySelectorAll(".td-use").forEach((b) => { b.onclick = () => useItem(Number(b.dataset.id)); });
     container.querySelectorAll(".td-equip").forEach((b) => { b.onclick = () => equipItem(Number(b.dataset.id)); });
   }
