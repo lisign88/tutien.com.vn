@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import secrets
 from fastapi import Depends, Header, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from backend.core.config import SECRET_KEY
 from backend.core.database import get_db
@@ -50,7 +50,12 @@ def get_current_player(
     player_id = verify_session_token(token)
     if not player_id:
         raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ.")
-    player = db.query(Player).filter(Player.id == player_id).first()
+    player = (
+        db.query(Player)
+        .options(joinedload(Player.inventory))
+        .filter(Player.id == player_id)
+        .first()
+    )
     if not player:
         raise HTTPException(status_code=401, detail="Không tìm thấy nhân vật.")
     return player

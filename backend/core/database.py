@@ -42,7 +42,10 @@ NORMALIZED_DB_URL, CONNECT_ARGS = _build_engine_args(DATABASE_URL)
 engine = create_engine(
     NORMALIZED_DB_URL,
     connect_args=CONNECT_ARGS,
-    pool_pre_ping=True,
+    pool_pre_ping=False,
+    pool_recycle=240,
+    pool_size=5,
+    max_overflow=10,
     future=True,
 )
 

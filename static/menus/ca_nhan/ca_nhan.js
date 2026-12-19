@@ -121,8 +121,11 @@
       </div>
 
       <div class="cn-box">
-        <h4>🥋 Công Pháp · Võ Học · Pháp Thuật · Thần Thông Đang Vận Hành</h4>
-        <div class="cn-row"><span>📖 Công Pháp Chính</span><strong class="text-gold">${player.martial_active?.cong_phap || "Chưa kích hoạt"}</strong></div>
+        <h4>🥋 Công Pháp · Võ Học · Pháp Thuật · Thần Thông Đang Vận Hành ${
+          player.martial_active?.has_synergy ? `<span class="badge badge-ok" style="margin-left:6px;">✨ Song Tu Thể-Khí</span>` : ""
+        }</h4>
+        <div class="cn-row"><span>📖 Công Pháp Luyện Khí</span><strong class="text-gold">${player.martial_active?.cong_phap_khi || "Chưa kích hoạt"}</strong></div>
+        <div class="cn-row"><span>🛡️ Công Pháp Luyện Thể</span><strong class="text-gold">${player.martial_active?.cong_phap_the || "Chưa kích hoạt"}</strong></div>
         <div class="cn-row"><span>🥋 Võ Học</span><strong class="text-gold">${player.martial_active?.vo_hoc || "Chưa kích hoạt"}</strong></div>
         <div class="cn-row"><span>🔮 Pháp Thuật (Kim Đan+)</span><strong class="text-gold">${player.martial_active?.phap_thuat || "Chưa kích hoạt"}</strong></div>
         <div class="cn-row"><span>⚡ Thần Thông</span><strong style="color:#c084fc">${player.martial_active?.than_thong || "Chưa kích hoạt"}</strong></div>

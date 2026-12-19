@@ -59,6 +59,16 @@ window.GameCore = (() => {
     }
   }
 
+  function prependLog(category, message) {
+    const el = document.getElementById("logList");
+    if (!el || !message) return;
+    const div = document.createElement("div");
+    div.className = `log-entry cat-${category || "tu_luyen"}`;
+    div.textContent = message;
+    el.prepend(div);
+    while (el.children.length > 40) el.removeChild(el.lastChild);
+  }
+
   async function refreshLogs() {
     try {
       const data = await window.GameAPI.request("/logs");
@@ -111,7 +121,7 @@ window.GameCore = (() => {
       const data = await window.GameAPI.request("/dong-phu/meditate", { method: "POST" });
       updatePlayer(data.player);
       showToast(data.result.message);
-      refreshLogs();
+      prependLog("tu_luyen", data.result.message);
     } catch (err) {
       showToast(err.message);
     }
@@ -135,6 +145,7 @@ window.GameCore = (() => {
     registerMenu,
     getPlayer,
     updatePlayer,
+    prependLog,
     refreshLogs,
     switchMenu,
     enterGame,

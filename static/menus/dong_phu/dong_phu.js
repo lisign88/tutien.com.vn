@@ -7,6 +7,9 @@
   let lastBanner = "Hãy nhấn vào Linh Cầu để bắt đầu hấp thu thiên địa linh khí.";
   let lastCraftResult = "";
   let mountContainer = null;
+  let cachedAlchemy = null;
+  let cachedMartial = null;
+  let isActionBusy = false;
 
   function stopAuto() {
     if (autoTimer) {
@@ -69,6 +72,8 @@
   }
 
   async function doCultivate() {
+    if (isActionBusy) return;
+    isActionBusy = true;
     const orb = document.getElementById("dpQiOrb");
     if (orb) {
       orb.classList.add("pulse");
@@ -80,19 +85,23 @@
       const banner = document.getElementById("dpEventBanner");
       if (banner) banner.textContent = lastBanner;
       window.GameCore.updatePlayer(data.player);
+      window.GameCore.prependLog("tu_luyen", data.result.message);
       if (data.result.event === "ky_ngo") window.GameCore.showToast("✨ Kỳ ngộ đốn ngộ!");
       if (data.player.can_breakthrough && autoTimer) {
         stopAuto();
         window.GameCore.showToast("⚡ Tu Vi đã viên mãn! Sẵn sàng Đột Phá!");
       }
-      window.GameCore.refreshLogs();
     } catch (err) {
       window.GameCore.showToast(err.message);
       stopAuto();
+    } finally {
+      isActionBusy = false;
     }
   }
 
   async function doBreakthrough(advanceMajor) {
+    if (isActionBusy) return;
+    isActionBusy = true;
     try {
       const data = await window.GameAPI.request("/dong-phu/breakthrough", {
         method: "POST",
@@ -102,12 +111,14 @@
       const banner = document.getElementById("dpEventBanner");
       if (banner) banner.textContent = lastBanner;
       window.GameCore.updatePlayer(data.player);
+      window.GameCore.prependLog("dot_pha", data.result.message);
       window.GameCore.showToast(
         data.result.success ? `🎉 Đột phá thành công: ${data.result.new_realm}!` : "💥 Đột phá thất bại!"
       );
-      window.GameCore.refreshLogs();
     } catch (err) {
       window.GameCore.showToast(err.message);
+    } finally {
+      isActionBusy = false;
     }
   }
 
@@ -156,7 +167,8 @@
     }
 
     if (activeSubTab === "luyen_dan") {
-      const alch = await window.GameAPI.request("/dong-phu/luyen-dan/status");
+      const alch = cachedAlchemy || (await window.GameAPI.request("/dong-phu/luyen-dan/status"));
+      cachedAlchemy = alch;
       const furnaceHtml = alch.furnace
         ? `<b class="text-gold">${alch.furnace.name}</b> (${alch.furnace.rarity})<br/>
            <small class="muted" style="margin:0">+${alch.furnace.rate_bonus}% thành đan · +${alch.furnace.quality_bonus}% phẩm chất · +${alch.furnace.thunder_resist}% kháng Đan Lôi</small>`
@@ -264,33 +276,45 @@
       const promoBtn = document.getElementById("dpBtnPromoteAlch");
       if (promoBtn) {
         promoBtn.onclick = async () => {
+          if (isActionBusy) return;
+          isActionBusy = true;
           try {
             const res = await window.GameAPI.request("/dong-phu/luyen-dan/promote", { method: "POST" });
             lastCraftResult = res.result.message;
+            cachedAlchemy = res.alchemy;
             window.GameCore.updatePlayer(res.player);
+            window.GameCore.prependLog("dot_pha", res.result.message);
             window.GameCore.showToast(`🏆 Thăng cấp: ${res.result.new_title}!`);
-            window.GameCore.refreshLogs();
             await renderSubContent(bodyEl, res.player);
           } catch (err) {
             window.GameCore.showToast(err.message);
+          } finally {
+            isActionBusy = false;
           }
         };
       }
 
       bodyEl.querySelectorAll(".dp-craft-dan").forEach((b) => {
         b.onclick = async () => {
+          if (isActionBusy) return;
+          isActionBusy = true;
+          b.disabled = true;
           try {
             const res = await window.GameAPI.request("/dong-phu/luyen-dan/craft", {
               method: "POST",
               body: JSON.stringify({ code: b.dataset.code }),
             });
             lastCraftResult = res.result.message;
+            cachedAlchemy = res.alchemy;
             window.GameCore.updatePlayer(res.player);
+            window.GameCore.prependLog("vat_pham", res.result.message);
             window.GameCore.showToast(res.result.success ? "🔥 Thành đan!" : "💨 Luyện thất bại (tăng thuần thục)!");
-            window.GameCore.refreshLogs();
             await renderSubContent(bodyEl, res.player);
           } catch (err) {
             window.GameCore.showToast(err.message);
+            b.disabled = false;
+          } finally {
+            isActionBusy = false;
           }
         };
       });
@@ -298,19 +322,21 @@
     }
 
     if (activeSubTab === "luyen_vo") {
-      const mStatus = await window.GameAPI.request("/dong-phu/luyen-vo/status");
+      const mStatus = cachedMartial || (await window.GameAPI.request("/dong-phu/luyen-vo/status"));
+      cachedMartial = mStatus;
       const act = mStatus.active_summary || {};
       const typeFilters = [{ key: "all", label: "Tất Cả" }, ...(mStatus.types || [])];
       const list = activeVoType === "all" ? mStatus.skills : mStatus.skills.filter((s) => s.mtype === activeVoType);
 
       bodyEl.innerHTML = `
         <h3>🥋 Diễn Võ Trường — Luyện Võ</h3>
-        <p class="muted">Học & luyện thuần thục 4 đại hệ: <b>Công Pháp</b> (Luyện Khí / Luyện Thể / Song Tu), <b>Võ Học</b> (tầng Võ Ý vô hạn), <b>Pháp Thuật</b> (Kim Đan+), và <b>Thần Thông</b> (Đốn Ngộ / Truyền Thừa, có hồi chiêu).</p>
+        <p class="muted">Có thể vận hành <b>2 Công Pháp cùng lúc</b> (kết hợp <b>Luyện Khí + Luyện Thể</b> để kích hoạt Cộng Hưởng Song Tu!), cùng Võ Học vô hạn tầng, Pháp Thuật (Kim Đan+) và Thần Thông.</p>
 
         <div class="dan-status-box">
           <div class="dan-info-card">
-            <h4>⚡ Kỹ Năng Đang Vận Hành</h4>
-            <div>📖 Công Pháp: <b class="text-gold">${act.cong_phap || "—"}</b></div>
+            <h4>⚡ Kỹ Năng Đang Vận Hành ${act.has_synergy ? `<span class="badge badge-ok" style="margin-left:6px;">✨ Song Tu Thể-Khí (+15% TV, +10% C/T)</span>` : ""}</h4>
+            <div>📖 Công Pháp Luyện Khí: <b class="text-gold">${act.cong_phap_khi || "Chưa kích hoạt"}</b></div>
+            <div>🛡️ Công Pháp Luyện Thể: <b class="text-gold">${act.cong_phap_the || "Chưa kích hoạt"}</b></div>
             <div>🥋 Võ Học: <b class="text-gold">${act.vo_hoc || "—"}</b></div>
             <div>🔮 Pháp Thuật: <b class="text-gold">${act.phap_thuat || "—"}</b></div>
             <div>⚡ Thần Thông: <b class="text-gold">${act.than_thong || "—"}</b> ${
@@ -392,27 +418,34 @@
         };
       });
 
-      const callVo = async (endpoint, code) => {
+      const callVo = async (endpoint, code, btnEl) => {
+        if (isActionBusy) return;
+        isActionBusy = true;
+        if (btnEl) btnEl.disabled = true;
         try {
           const res = await window.GameAPI.request(`/dong-phu/luyen-vo/${endpoint}`, {
             method: "POST",
             body: JSON.stringify({ code }),
           });
           lastCraftResult = res.result.message;
+          cachedMartial = res.martial;
           window.GameCore.updatePlayer(res.player);
+          window.GameCore.prependLog("tu_luyen", res.result.message);
           window.GameCore.showToast(res.result.message);
-          window.GameCore.refreshLogs();
           await renderSubContent(bodyEl, res.player);
         } catch (err) {
           window.GameCore.showToast(err.message);
+          if (btnEl) btnEl.disabled = false;
+        } finally {
+          isActionBusy = false;
         }
       };
 
-      document.getElementById("dpBtnTuNgo").onclick = () => callVo("comprehend", "tu_ngo");
-      document.getElementById("dpBtnTruongBoi").onclick = () => callVo("comprehend", "truong_boi");
-      bodyEl.querySelectorAll(".dp-vo-learn").forEach((b) => { b.onclick = () => callVo("learn", b.dataset.code); });
-      bodyEl.querySelectorAll(".dp-vo-act").forEach((b) => { b.onclick = () => callVo("activate", b.dataset.code); });
-      bodyEl.querySelectorAll(".dp-vo-prac").forEach((b) => { b.onclick = () => callVo("practice", b.dataset.code); });
+      document.getElementById("dpBtnTuNgo").onclick = (e) => callVo("comprehend", "tu_ngo", e.currentTarget);
+      document.getElementById("dpBtnTruongBoi").onclick = (e) => callVo("comprehend", "truong_boi", e.currentTarget);
+      bodyEl.querySelectorAll(".dp-vo-learn").forEach((b) => { b.onclick = () => callVo("learn", b.dataset.code, b); });
+      bodyEl.querySelectorAll(".dp-vo-act").forEach((b) => { b.onclick = () => callVo("activate", b.dataset.code, b); });
+      bodyEl.querySelectorAll(".dp-vo-prac").forEach((b) => { b.onclick = () => callVo("practice", b.dataset.code, b); });
       return;
     }
 
@@ -496,6 +529,8 @@
         if (activeSubTab === "tu_luyen") stopAuto();
         activeSubTab = btn.dataset.sub;
         lastCraftResult = "";
+        cachedAlchemy = null;
+        cachedMartial = null;
         await render(mountContainer, window.GameCore.getPlayer());
       };
     });

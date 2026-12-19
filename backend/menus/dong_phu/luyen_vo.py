@@ -184,6 +184,16 @@ MARTIAL_CATALOG = {
 }
 
 
+def _get_cong_phap_slot(meta: dict) -> str:
+    """Xác định ô kích hoạt cho Công Pháp: 'cong_phap_khi' (Luyện Khí), 'cong_phap_the' (Luyện Thể), hoặc 'both' (Song Tu)."""
+    sub = meta.get("subtype", "")
+    if "Song Tu" in sub:
+        return "both"
+    if "Luyện Thể" in sub:
+        return "cong_phap_the"
+    return "cong_phap_khi"
+
+
 def load_martial_data(player: Player) -> dict:
     try:
         data = json.loads(player.martial_data or "{}")
@@ -192,7 +202,22 @@ def load_martial_data(player: Player) -> dict:
     except Exception:
         data = {}
     data.setdefault("learned", {})
-    data.setdefault("active", {"cong_phap": "", "vo_hoc": "", "phap_thuat": "", "than_thong": ""})
+    active = data.setdefault("active", {})
+    active.setdefault("cong_phap_khi", "")
+    active.setdefault("cong_phap_the", "")
+    active.setdefault("vo_hoc", "")
+    active.setdefault("phap_thuat", "")
+    active.setdefault("than_thong", "")
+
+    # Tương thích ngược từ dữ liệu cũ (chỉ có 1 ô 'cong_phap')
+    old_cp = active.pop("cong_phap", "")
+    if old_cp and old_cp in MARTIAL_CATALOG:
+        slot = _get_cong_phap_slot(MARTIAL_CATALOG[old_cp])
+        if slot == "cong_phap_the" and not active["cong_phap_the"]:
+            active["cong_phap_the"] = old_cp
+        elif not active["cong_phap_khi"]:
+            active["cong_phap_khi"] = old_cp
+
     data.setdefault("than_thong_cd", 0)
     return data
 
@@ -216,7 +241,7 @@ def get_mastery_rank_label(proficiency: int, level: int = 1) -> str:
 
 
 def compute_martial_bonuses(player: Player) -> dict:
-    """Tính toàn bộ thưởng chỉ số từ Công Pháp & Võ Học đang kích hoạt."""
+    """Tính toàn bộ thưởng chỉ số từ 2 ô Công Pháp (Luyện Khí + Luyện Thể) & Võ Học đang kích hoạt."""
     data = load_martial_data(player)
     learned = data["learned"]
     active = data["active"]
@@ -226,8 +251,13 @@ def compute_martial_bonuses(player: Player) -> dict:
     def_bonus = 0
     hp_bonus = 0
 
-    cp_code = active.get("cong_phap", "")
-    if cp_code in MARTIAL_CATALOG and cp_code in learned:
+    active_cp_codes = []
+    for slot in ("cong_phap_khi", "cong_phap_the"):
+        c = active.get(slot, "")
+        if c and c in MARTIAL_CATALOG and c in learned and c not in active_cp_codes:
+            active_cp_codes.append(c)
+
+    for cp_code in active_cp_codes:
         meta = MARTIAL_CATALOG[cp_code]
         entry = learned[cp_code]
         prof = int(entry.get("proficiency", 0))
@@ -238,13 +268,18 @@ def compute_martial_bonuses(player: Player) -> dict:
         def_bonus += int(meta.get("def_bonus", 0) * mult)
         hp_bonus += int(meta.get("hp_bonus", 0) * mult)
 
+    # Cộng Hưởng Thể-Khí Song Tu khi kết hợp 2 Công Pháp (Luyện Khí + Luyện Thể) cùng lúc!
+    if len(active_cp_codes) == 2:
+        tu_vi_pct += 15
+        atk_bonus = int(atk_bonus * 1.1) + 5
+        def_bonus = int(def_bonus * 1.1) + 5
+
     vh_code = active.get("vo_hoc", "")
     if vh_code in MARTIAL_CATALOG and vh_code in learned:
         meta = MARTIAL_CATALOG[vh_code]
         entry = learned[vh_code]
         prof = int(entry.get("proficiency", 0))
         lvl = max(1, int(entry.get("level", 1)))
-        # Võ học luyện càng nhiều tầng Võ Ý cộng dồn không giới hạn!
         mult = (1.0 + prof / 100.0) * (1.0 + (lvl - 1) * 0.45)
         atk_bonus += int(meta.get("atk_bonus", 0) * mult)
         def_bonus += int(meta.get("def_bonus", 0) * mult)
@@ -254,6 +289,7 @@ def compute_martial_bonuses(player: Player) -> dict:
         "atk_bonus": atk_bonus,
         "def_bonus": def_bonus,
         "hp_bonus": hp_bonus,
+        "has_synergy": len(active_cp_codes) == 2,
     }
 
 
@@ -269,7 +305,11 @@ def get_martial_status(player: Player) -> dict:
         entry = learned.get(code, {"proficiency": 0, "level": 1})
         prof = int(entry.get("proficiency", 0))
         lvl = max(1, int(entry.get("level", 1)))
-        is_active = active.get(meta["mtype"]) == code
+        is_active = (
+            code in (active.get("cong_phap_khi"), active.get("cong_phap_the"))
+            if meta["mtype"] == "cong_phap"
+            else active.get(meta["mtype"]) == code
+        )
 
         # Có thể học trực tiếp trong Diễn Võ Trường không?
         can_learn_direct = False
@@ -323,10 +363,14 @@ def get_martial_status(player: Player) -> dict:
             }
         )
 
-    active_summary = {}
-    for mtype in MARTIAL_TYPES:
-        ac = active.get(mtype, "")
-        active_summary[mtype] = MARTIAL_CATALOG[ac]["name"] if ac in MARTIAL_CATALOG else "Chưa kích hoạt"
+    active_summary = {
+        "cong_phap_khi": MARTIAL_CATALOG[active["cong_phap_khi"]]["name"] if active.get("cong_phap_khi") in MARTIAL_CATALOG else "Chưa kích hoạt",
+        "cong_phap_the": MARTIAL_CATALOG[active["cong_phap_the"]]["name"] if active.get("cong_phap_the") in MARTIAL_CATALOG else "Chưa kích hoạt",
+        "vo_hoc": MARTIAL_CATALOG[active["vo_hoc"]]["name"] if active.get("vo_hoc") in MARTIAL_CATALOG else "Chưa kích hoạt",
+        "phap_thuat": MARTIAL_CATALOG[active["phap_thuat"]]["name"] if active.get("phap_thuat") in MARTIAL_CATALOG else "Chưa kích hoạt",
+        "than_thong": MARTIAL_CATALOG[active["than_thong"]]["name"] if active.get("than_thong") in MARTIAL_CATALOG else "Chưa kích hoạt",
+        "has_synergy": bool(active.get("cong_phap_khi") and active.get("cong_phap_the")),
+    }
 
     return {
         "types": [{"key": k, "label": v} for k, v in MARTIAL_TYPES.items()],
@@ -362,15 +406,25 @@ def learn_martial(db: Session, player: Player, code: str) -> dict:
 
     player.linh_thach -= cost
     data["learned"][code] = {"proficiency": 0, "level": 1}
-    # Nếu chưa kích hoạt kỹ năng loại này thì tự kích hoạt luôn
-    if not data["active"].get(meta["mtype"]):
+    # Tự kích hoạt vào ô trống tương ứng (hỗ trợ 2 ô Công Pháp: Luyện Khí + Luyện Thể!)
+    if meta["mtype"] == "cong_phap":
+        slot = _get_cong_phap_slot(meta)
+        if slot == "cong_phap_the" and not data["active"].get("cong_phap_the"):
+            data["active"]["cong_phap_the"] = code
+        elif slot == "cong_phap_khi" and not data["active"].get("cong_phap_khi"):
+            data["active"]["cong_phap_khi"] = code
+        elif slot == "both":
+            if not data["active"].get("cong_phap_khi"):
+                data["active"]["cong_phap_khi"] = code
+            elif not data["active"].get("cong_phap_the"):
+                data["active"]["cong_phap_the"] = code
+    elif not data["active"].get(meta["mtype"]):
         data["active"][meta["mtype"]] = code
 
     save_martial_data(player, data)
     msg = f"📜 Lĩnh hội thành công {MARTIAL_TYPES[meta['mtype']]} [{meta['name']}]!"
     add_log(db, player, "tu_luyen", msg)
     db.commit()
-    db.refresh(player)
     return {"success": True, "message": msg}
 
 
@@ -388,17 +442,46 @@ def activate_martial(db: Session, player: Player, code: str) -> dict:
         return {"error": f"Cần đạt cảnh giới [{req_name}] trở lên mới có thể thi triển [{meta['name']}]."}
 
     mtype = meta["mtype"]
-    if data["active"].get(mtype) == code:
-        data["active"][mtype] = ""
-        msg = f"Đã tạm ngưng vận hành [{meta['name']}]."
+    if mtype == "cong_phap":
+        # Nếu đang kích hoạt ở 1 trong 2 ô thì gỡ ra
+        if data["active"].get("cong_phap_khi") == code:
+            data["active"]["cong_phap_khi"] = ""
+            msg = f"Đã tạm ngưng vận hành [{meta['name']}]."
+        elif data["active"].get("cong_phap_the") == code:
+            data["active"]["cong_phap_the"] = ""
+            msg = f"Đã tạm ngưng vận hành [{meta['name']}]."
+        else:
+            slot = _get_cong_phap_slot(meta)
+            if slot == "cong_phap_the":
+                data["active"]["cong_phap_the"] = code
+                slot_name = "Mạch Luyện Thể"
+            elif slot == "cong_phap_khi":
+                data["active"]["cong_phap_khi"] = code
+                slot_name = "Mạch Luyện Khí"
+            else:
+                # Song Tu Thể-Khí: lắp vào ô trống để kết hợp 2 Công Pháp cùng lúc!
+                if not data["active"].get("cong_phap_khi"):
+                    data["active"]["cong_phap_khi"] = code
+                    slot_name = "Mạch Luyện Khí"
+                elif not data["active"].get("cong_phap_the"):
+                    data["active"]["cong_phap_the"] = code
+                    slot_name = "Mạch Luyện Thể"
+                else:
+                    data["active"]["cong_phap_khi"] = code
+                    slot_name = "Mạch Luyện Khí"
+            synergy = " ✨ Kích hoạt Cộng Hưởng Thể-Khí Song Tu (+15% Tu Luyện, +10% Công/Thủ)!" if (data["active"].get("cong_phap_khi") and data["active"].get("cong_phap_the")) else ""
+            msg = f"⚡ Đã kích hoạt [{meta['name']}] vào {slot_name}!{synergy}"
     else:
-        data["active"][mtype] = code
-        msg = f"⚡ Đã kích hoạt {MARTIAL_TYPES[mtype]}: [{meta['name']}]!"
+        if data["active"].get(mtype) == code:
+            data["active"][mtype] = ""
+            msg = f"Đã tạm ngưng vận hành [{meta['name']}]."
+        else:
+            data["active"][mtype] = code
+            msg = f"⚡ Đã kích hoạt {MARTIAL_TYPES[mtype]}: [{meta['name']}]!"
 
     save_martial_data(player, data)
     add_log(db, player, "tu_luyen", msg)
     db.commit()
-    db.refresh(player)
     return {"success": True, "message": msg}
 
 
@@ -453,7 +536,6 @@ def practice_martial(db: Session, player: Player, code: str) -> dict:
     msg = f"🥋 Diễn luyện [{meta['name']}]{crit_txt}: Thuần thục +{gain}% → {get_mastery_rank_label(new_prof, lvl)}.{extra_msg}"
     add_log(db, player, "tu_luyen", msg)
     db.commit()
-    db.refresh(player)
     return {"success": True, "message": msg}
 
 
@@ -508,7 +590,6 @@ def comprehend_martial(db: Session, player: Player, mode: str = "tu_ngo") -> dic
         msg = f"{prefix} {MARTIAL_TYPES[meta['mtype']]} [{meta['name']}] ({PILL_QUALITIES[meta['quality']]['name']})!"
         add_log(db, player, "dot_pha", msg)
         db.commit()
-        db.refresh(player)
         return {"success": True, "discovered": meta["name"], "message": msg}
 
     # Không ngộ ra chiêu mới vẫn nhận được Tu Vi & Thần Thức nhẹ
@@ -520,5 +601,4 @@ def comprehend_martial(db: Session, player: Player, mode: str = "tu_ngo") -> dic
     )
     add_log(db, player, "tu_luyen", msg)
     db.commit()
-    db.refresh(player)
     return {"success": False, "message": msg}

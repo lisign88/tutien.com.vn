@@ -1,10 +1,16 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.2.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.3.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v3.3.0 — Giảm Độ Trễ 3–5x & Kết Hợp 2 Công Pháp (Luyện Khí + Luyện Thể)
+- **Tối ưu tốc độ bấm siêu mượt:**
+  - Tắt `pool_pre_ping` thừa trên Neon PostgreSQL (bỏ query `SELECT 1` lặp lại mỗi lần bấm), dùng `joinedload(Player.inventory)` gộp truy vấn, bỏ `db.refresh` thừa.
+  - Frontend tái sử dụng dữ liệu trả về từ POST (không gọi lại `GET /status` và `GET /api/logs` sau mỗi lần bấm) + chống bấm đúp.
+- **Dùng 2 Công Pháp cùng lúc:** hỗ trợ kích hoạt song song **1 Công Pháp Luyện Khí** + **1 Công Pháp Luyện Thể** (tự động kích hoạt **✨ Cộng Hưởng Thể-Khí Song Tu: +15% tốc độ Tu Luyện, +10% Công/Thủ**!).
 
 ### v3.2.0 — Đại Hệ Thống Luyện Võ (Công Pháp · Võ Học · Pháp Thuật · Thần Thông)
 - **4 đại hệ võ đạo** có phân 6 Phẩm Chất (`Hạ → Tiên`) & luyện tập tăng Thuần Thục (`Sơ Nhập → Xuất Thần Nhập Hóa`):

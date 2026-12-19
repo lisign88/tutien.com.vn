@@ -59,7 +59,6 @@ def cultivate(db: Session, player: Player) -> dict:
     msg = msg + enlight_note
     add_log(db, player, "tu_luyen", msg)
     db.commit()
-    db.refresh(player)
     return {
         "event": event_type,
         "tu_vi_gained": raw_gain,
@@ -174,5 +173,4 @@ def meditate(db: Session, player: Player) -> dict:
     msg = "Tĩnh tâm điều tức, hồi phục hoàn toàn Sinh Lực và Thể Lực."
     add_log(db, player, "tu_luyen", msg)
     db.commit()
-    db.refresh(player)
     return {"message": msg}
