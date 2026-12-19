@@ -1,10 +1,19 @@
-# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.3.0)
+# Vạn Cổ Tiên Đồ — Game Tu Tiên (v3.4.0)
 
 Game Tu Tiên web-based xây dựng bằng **Python (FastAPI)**, **PostgreSQL** (hỗ trợ cả Local Offline lẫn Neon Online) và giao diện **HTML / CSS / JS** theo **kiến trúc Cành Cây** (mỗi menu độc lập 1 bộ Frontend + Backend riêng).
 
 ---
 
 ## Lịch sử phiên bản (Changelog)
+
+### v3.4.0 — Kho 42 Bí Kíp & 4 Tác Dụng Chiến Đấu (Đánh Nhau · Phòng Thủ · Thân Pháp · Bảo Mệnh)
+- Mở rộng lên **42 bí kíp**: **12 Công Pháp** (5 Luyện Khí, 4 Luyện Thể, 3 Song Tu Thể-Khí), **11 Võ Học**, **10 Pháp Thuật (Kim Đan+)**, **9 Thần Thông**.
+- Mỗi hệ Võ Học / Pháp Thuật / Thần Thông đều có đủ **4 tác dụng chiến đấu thực chiến trong Bí Cảnh**:
+  - **⚔️ Đánh Nhau:** sát thương cao, xuyên giáp, bạo kích.
+  - **🛡️ Phòng Thủ:** giảm sát thương yêu thú đánh vào & phản sát thương hộ thể (*Kim Chung Tráo, Thái Cực Hóa Kình, Huyền Băng Hộ Thuẫn, Hỗn Độn Chung...*).
+  - **💨 Thân Pháp:** né tránh hoàn toàn đòn đánh của yêu thú (*Lăng Ba Vi Bộ, Ảnh Bộ Mê Tung, Ngự Kiếm Phi Hành, Côn Bằng Cực Tốc...*).
+  - **💎 Bảo Mệnh:** thoát chết khi sắp gục ngã, hồi ngược 32%–100% HP & phản kích (*Quy Tức Bảo Mệnh Công, Thế Thân Khôi Lỗi Thuật, Tích Huyết Trọng Sinh, Nghịch Chuyển Thời Không...*).
+- Thêm thanh lọc theo **4 Tác Dụng** ngay trong Diễn Võ Trường.
 
 ### v3.3.0 — Giảm Độ Trễ 3–5x & Kết Hợp 2 Công Pháp (Luyện Khí + Luyện Thể)
 - **Tối ưu tốc độ bấm siêu mượt:**

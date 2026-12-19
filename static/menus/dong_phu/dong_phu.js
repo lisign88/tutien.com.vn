@@ -4,6 +4,7 @@
   let activeSubTab = "tu_luyen";
   let activeDanGroup = "all";
   let activeVoType = "all";
+  let activeVoRole = "all";
   let lastBanner = "Hãy nhấn vào Linh Cầu để bắt đầu hấp thu thiên địa linh khí.";
   let lastCraftResult = "";
   let mountContainer = null;
@@ -326,7 +327,11 @@
       cachedMartial = mStatus;
       const act = mStatus.active_summary || {};
       const typeFilters = [{ key: "all", label: "Tất Cả" }, ...(mStatus.types || [])];
-      const list = activeVoType === "all" ? mStatus.skills : mStatus.skills.filter((s) => s.mtype === activeVoType);
+      const roleFilters = [{ key: "all", label: "Mọi Tác Dụng" }, ...(mStatus.roles || [])];
+      let list = activeVoType === "all" ? mStatus.skills : mStatus.skills.filter((s) => s.mtype === activeVoType);
+      if (activeVoRole !== "all") {
+        list = list.filter((s) => s.role === activeVoRole);
+      }
 
       bodyEl.innerHTML = `
         <h3>🥋 Diễn Võ Trường — Luyện Võ</h3>
@@ -353,11 +358,19 @@
           </div>
         </div>
 
-        <div class="dp-subtabs" style="margin-bottom:12px;">
+        <div class="dp-subtabs" style="margin-bottom:8px;padding-bottom:8px;">
           ${typeFilters
             .map(
               (t) =>
                 `<button class="dp-subtab dp-vo-filter ${activeVoType === t.key ? "active" : ""}" data-type="${t.key}">${t.label}</button>`
+            )
+            .join("")}
+        </div>
+        <div class="dp-subtabs" style="margin-bottom:12px;">
+          ${roleFilters
+            .map(
+              (r) =>
+                `<button class="dp-subtab dp-vo-role ${activeVoRole === r.key ? "active" : ""}" data-role="${r.key}">${r.label}</button>`
             )
             .join("")}
         </div>
@@ -414,6 +427,12 @@
       bodyEl.querySelectorAll(".dp-vo-filter").forEach((b) => {
         b.onclick = async () => {
           activeVoType = b.dataset.type;
+          await renderSubContent(bodyEl, window.GameCore.getPlayer());
+        };
+      });
+      bodyEl.querySelectorAll(".dp-vo-role").forEach((b) => {
+        b.onclick = async () => {
+          activeVoRole = b.dataset.role;
           await renderSubContent(bodyEl, window.GameCore.getPlayer());
         };
       });
